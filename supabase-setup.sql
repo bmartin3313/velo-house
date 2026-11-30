@@ -125,3 +125,8 @@ grant execute on function public.coach_set_password(uuid, text) to authenticated
 -- ========== 6. The first coach ==========
 -- Open the site with ?setup on the end (…/velo-house/?setup) and create your own account.
 -- The first account is made the coach automatically. Add every other login from Coach's View > Accounts.
+
+-- ========== 7. Let signed-in users reach the tables (row rules above still decide what each can see) ==========
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on function public.is_coach() to authenticated;
