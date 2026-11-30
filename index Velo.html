@@ -2709,7 +2709,7 @@ function preAthlete(r){
 }
 function seedRoster(skipClaimed){
   const taken=new Set(Object.values(C.athletes).filter(a=>!a.pre&&a.pid).map(a=>a.pid));
-  CLEARY_ROSTER.forEach(r=>{ if(skipClaimed&&taken.has(r.id)) return; const id='pre-'+r.id; if(C.athletes[id]){ const x=C.athletes[id]; if(x.seedV!==SEED_V){ Object.assign(x,rosterSettings(r)); x.seedV=SEED_V; delete x.patchAt; applyPatchTo(x,x.logs,x.coach&&x.coach.patch); } return; } const a=preAthlete(r); const ed=C.edits&&C.edits[id]; if(ed) a.coach={...a.coach,...ed}; a.seedV=SEED_V; applyPatchTo(a,a.logs,a.coach&&a.coach.patch); C.athletes[id]=a; });
+  CLEARY_ROSTER.forEach(r=>{ if(skipClaimed&&taken.has(r.id)) return; if(window.CLOUD_MODE&&/^test/.test(r.id)) return; const id='pre-'+r.id; if(C.athletes[id]){ const x=C.athletes[id]; if(x.seedV!==SEED_V){ Object.assign(x,rosterSettings(r)); x.seedV=SEED_V; delete x.patchAt; applyPatchTo(x,x.logs,x.coach&&x.coach.patch); } return; } const a=preAthlete(r); const ed=C.edits&&C.edits[id]; if(ed) a.coach={...a.coach,...ed}; a.seedV=SEED_V; applyPatchTo(a,a.logs,a.coach&&a.coach.patch); C.athletes[id]=a; });
   for(const id in C.athletes){ const a=C.athletes[id]; if(!a.pre&&a.coach&&a.coach.patch) applyPatchTo(a,a.logs||(a.logs={}),a.coach.patch); }
   // claimed accounts pick up anything their profile is missing from the preloaded data
   for(const id in C.athletes){ const a=C.athletes[id]; if(a.pre||!a.pid) continue; const r=ROSTER_BY_ID[a.pid]; if(!r) continue; const st=rosterSettings(r); for(const k in st) if(a[k]==null||a[k]==='') a[k]=st[k]; }
@@ -6466,7 +6466,7 @@ function gateMode(mode,msg){
   document.getElementById('gGradeF').hidden=true;
   document.getElementById('gEmailF').hidden=reset;
   document.getElementById('gPassF').hidden=forgot;
-  document.getElementById('gTabs').hidden=forgot||reset||loading;
+  document.getElementById('gTabs').hidden=forgot||reset||loading||!/setup/.test(location.search+location.hash);
   document.getElementById('gForm').hidden=loading;
   document.getElementById('gLoading').hidden=!loading;
   document.querySelectorAll('#gTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===mode));
@@ -6476,6 +6476,7 @@ function gateMode(mode,msg){
   document.getElementById('gForgot').hidden = mode!=='in';
   document.getElementById('gBack').hidden = !(forgot||reset);
   document.getElementById('gTitle').textContent = up?'Create your account':forgot?'Reset your password':reset?'Set a new password':'Sign in';
+  { let h=document.getElementById('gWho'); if(!h){ h=document.createElement('p'); h.id='gWho'; h.className='hint'; h.style.cssText='text-align:center;margin:0'; document.getElementById('gForm').appendChild(h); } h.textContent = mode==='in' ? 'Your coach gives you your email and password.' : ''; }
   setGateMsg(msg||'');
 }
 function setGateMsg(t,ok){ const m=document.getElementById('gMsg'); m.textContent=t; m.classList.toggle('ok',!!ok); }
@@ -6542,7 +6543,7 @@ async function loadTeam(){
     C.athletes['u-'+p.id]={ ...st, pid:st.pid||null, name:p.full_name||'Unnamed pitcher', role:st.role||'SP', grade:st.grade||null, penDay:(st.penDay==null?null:st.penDay), team:st.team||null, ht:st.ht||null, wt:st.wt||null, velo:st.velo||null, throws:st.throws||null, phone:st.phone||null, arsenal:st.arsenal||[], program:st.program||null, weeks:st.weeks||{}, overrides:st.overrides||{}, coach:(pd&&pd.coach_edits)||{weeks:{},overrides:{}}, logs:(pd&&pd.logs)||{}, sent:pd&&pd.updated_at?pd.updated_at.slice(0,10):null };
   });
   const nAcct=Object.keys(C.athletes).length; seedRoster(true);
-  note.innerHTML=`<div class="lrow"><div><h2 class="h2" style="font-size:20px">Live staff data</h2><p class="hint">${nAcct} player${nAcct===1?' has':'s have'} signed up. Names, phone numbers and logs show up here as players save them.</p></div><button class="btn ghost sm" type="button" id="cvRefresh">Refresh</button></div>`;
+  note.innerHTML=`<div class="lrow"><div><h2 class="h2" style="font-size:20px">Live staff data</h2><p class="hint">${nAcct} pitcher${nAcct===1?' has':'s have'} a login. Their logs show up here as they save them.</p></div><button class="btn ghost sm" type="button" id="cvRefresh">Refresh</button></div>`;
   document.getElementById('cvRefresh').onclick=()=>loadTeam().then(renderCoach);
 }
 
@@ -6832,17 +6833,72 @@ function renderAccounts(){
   const body=document.getElementById('cvBody'); if(!body) return;
   const live=!!window.CLOUD_MODE, A=(window.VH_ACCOUNTS||[]).slice().sort((x,y)=>String(x.name).localeCompare(String(y.name)));
   const me=(typeof ME!=='undefined'&&ME&&ME.id)||'';
-  const row=a=>{ const c=a.role==='coach', self=a.id===me, arm=VH_ARM===a.id;
-    return `<div class="vhrow"><div><b>${esc(a.name||'No name yet')}<i class="vhtag ${c?'c':''}">${c?'Coach':'Player'}</i></b><span>${esc(a.email||'')}</span></div>${self?'<span>This is you</span>':`<button type="button" class="btn ${arm?'':'ghost'} sm" data-vhrole="${esc(a.id)}" data-to="${c?'player':'coach'}">${arm?'Tap again to confirm':c?'Make player':'Make coach'}</button>`}</div>`; };
+  const row=a=>{ const c=a.role==='coach', self=a.id===me, arm=VH_ARM===a.id, pw=VH_PW===a.id;
+    return `<div class="vhrow"><div><b>${esc(a.name||'No name yet')}<i class="vhtag ${c?'c':''}">${c?'Coach':'Player'}</i></b><span>${esc(a.email||'')}</span></div><div class="row" style="gap:6px;flex-wrap:wrap">${pw?`<input type="text" id="vhPwIn" placeholder="New password" autocomplete="off" style="min-height:40px;max-width:160px"><button type="button" class="btn sm" data-vhpwsave="${esc(a.id)}">Save</button><button type="button" class="btn ghost sm" data-vhpw="">Cancel</button>`:`<button type="button" class="btn ghost sm" data-vhpw="${esc(a.id)}">Set password</button>`}${self?'<span>This is you</span>':`<button type="button" class="btn ${arm?'':'ghost'} sm" data-vhrole="${esc(a.id)}" data-to="${c?'player':'coach'}">${arm?'Tap again to confirm':c?'Make player':'Make coach'}</button>`}</div></div>`; };
   const coaches=A.filter(a=>a.role==='coach'), players=A.filter(a=>a.role!=='coach');
   const group=(key,title,list,empty)=>`<details class="panel cvdd vhacct2" data-dd="${key}" ${vhDD(key,true)}><summary><span><h2 class="h2">${title}</h2><small>${list.length}</small></span></summary><div class="cvdd-b vhacct" style="border:0;margin:0;background:none">${list.length?list.map(row).join(''):`<p class="hint" style="padding:0">${empty}</p>`}</div></details>`;
-  body.innerHTML=`<section class="panel stack" style="gap:8px"><div class="lrow"><div><h2 class="h2" style="font-size:20px">Accounts</h2><p class="hint" style="margin-top:4px">Everyone who signs up starts as a player. Tap <b>Make coach</b> next to a name, then tap again to confirm. He gets Coach's View the next time he opens the app.</p></div>${live?'<button class="btn ghost sm" type="button" id="vhAcctRefresh">Refresh</button>':''}</div></section>
-    ${live?group('acoach','Coaches',coaches,'No coaches yet.')+group('aplayer','Players',players,'No players have signed up yet. They show up here as soon as they create an account.')
-          :'<section class="panel"><p class="hint">Accounts show up here on the live site once people sign up. This test copy has no sign-in, so there is no one to list.</p></section>'}`;
+  const f=VH_NEW;
+  const form=`<section class="panel stack" style="gap:10px" id="vhNewP"><h2 class="h2" style="font-size:20px">Add a login</h2>
+    <p class="hint" style="margin:0">You pick the email and password. Give them to him and he signs in with them.</p>
+    <div class="seg" id="vhNewRole"><button type="button" data-v="player" aria-pressed="${f.role!=='coach'}">Pitcher</button><button type="button" data-v="coach" aria-pressed="${f.role==='coach'}">Coach</button></div>
+    <div class="field"><label for="vhNewName">Full name</label><input id="vhNewName" type="text" autocomplete="off" value="${esc(f.name||'')}" placeholder="First and last name"></div>
+    <div class="field"><label for="vhNewEmail">Email</label><input id="vhNewEmail" type="email" inputmode="email" autocomplete="off" value="${esc(f.email||'')}" placeholder="him@email.com"></div>
+    <div class="field"><label for="vhNewPass">Password</label><input id="vhNewPass" type="text" autocomplete="off" value="${esc(f.pass||'')}" placeholder="At least 6 characters"></div>
+    ${f.role==='coach'?'':`<div class="field"><span class="lbl">Throws</span><div class="seg" id="vhNewHand"><button type="button" data-v="R" aria-pressed="${f.hand!=='L'}">Right</button><button type="button" data-v="L" aria-pressed="${f.hand==='L'}">Left</button></div></div>`}
+    <button class="btn" type="button" id="vhNewGo">Create login</button><p class="hint" id="vhNewMsg" style="margin:0"></p></section>`;
+  body.innerHTML=`<section class="panel stack" style="gap:8px"><div class="lrow"><div><h2 class="h2" style="font-size:20px">Accounts</h2><p class="hint" style="margin-top:4px">Create every pitcher's and coach's login here. <b>Set password</b> gives anyone a new password if he forgets his.</p></div>${live?'<button class="btn ghost sm" type="button" id="vhAcctRefresh">Refresh</button>':''}</div></section>
+    ${live?form+group('acoach','Coaches',coaches,'No coaches yet.')+group('aplayer','Pitchers',players,'No pitchers yet. Add one above.')
+          :'<section class="panel"><p class="hint">Logins are made on the live site once your database is connected. This test copy has no sign-in.</p></section>'}`;
   const r=document.getElementById('vhAcctRefresh'); if(r) r.onclick=async()=>{ r.disabled=true; try{ await loadTeam(); }catch(e){} renderCoach(); };
 }
+let VH_PW=null, VH_NEW={role:'player',hand:'R'}, VH_TMP=null;
+function vhKeepNew(){ const g=id=>{ const x=document.getElementById(id); return x?x.value:''; }; VH_NEW.name=g('vhNewName'); VH_NEW.email=g('vhNewEmail'); VH_NEW.pass=g('vhNewPass'); }
+async function vhCreateLogin(){
+  vhKeepNew(); const f=VH_NEW, msg=document.getElementById('vhNewMsg'), go=document.getElementById('vhNewGo');
+  const say=t=>{ if(msg) msg.textContent=t; };
+  const name=String(f.name||'').trim(), email=String(f.email||'').trim().toLowerCase(), pass=String(f.pass||'');
+  if(name.length<2) return say('Enter his first and last name.');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say('Check the email address.');
+  if(pass.length<6) return say('Use a password with at least 6 characters.');
+  go.disabled=true; say('Creating the login…');
+  try{
+    // A separate, throwaway connection makes the new login so the coach stays signed in
+    VH_TMP=VH_TMP||window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'vh-new-login'}});
+    const {data,error}=await VH_TMP.auth.signUp({email,password:pass,options:{data:{full_name:name}}});
+    if(error) throw error;
+    const u=data&&data.user; if(!u) throw new Error('No login came back. Try again.');
+    if(Array.isArray(u.identities)&&u.identities.length===0) throw new Error('That email already has a login. Use Set password on his name below instead.');
+    try{ await VH_TMP.auth.signOut({scope:'local'}); }catch(e){}
+    const role=f.role==='coach'?'coach':'player';
+    const up=await sb.from('profiles').update({full_name:name,role}).eq('id',u.id).select('id'); if(up.error) throw up.error;
+    if(role==='player'){
+      const settings={name,role:'SP',throws:f.hand==='L'?'L':'R',weeks:{},overrides:{}};
+      const ins=await sb.from('player_data').upsert({user_id:u.id,settings,logs:{},coach_edits:{weeks:{},overrides:{}},updated_at:new Date().toISOString()});
+      if(ins.error) throw ins.error;
+    }
+    const unconfirmed=!data.session;
+    VH_NEW={role:f.role,hand:f.hand};
+    await loadTeam(); renderCoach();
+    toast(`${name}'s login is ready.`);
+    const m2=document.getElementById('vhNewMsg'); if(m2) m2.textContent = unconfirmed
+      ? `Made it, but Supabase wants him to confirm his email first. Turn off "Confirm email" in Supabase (Authentication > Sign In / Providers > Email) so logins work right away.`
+      : `Done. ${name} signs in with ${email} and the password you set.`;
+  }catch(err){ say('Could not create it: '+((err&&err.message)||err)); }
+  finally{ const g=document.getElementById('vhNewGo'); if(g) g.disabled=false; }
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest&&e.target.closest('#vhNewRole button,#vhNewHand button,#vhNewGo,[data-vhpw],[data-vhpwsave]'); if(!t) return;
+  if(t.closest('#vhNewRole')){ vhKeepNew(); VH_NEW.role=t.dataset.v; renderAccounts(); return; }
+  if(t.closest('#vhNewHand')){ vhKeepNew(); VH_NEW.hand=t.dataset.v; document.querySelectorAll('#vhNewHand button').forEach(b=>b.setAttribute('aria-pressed',b===t)); return; }
+  if(t.id==='vhNewGo'){ vhCreateLogin(); return; }
+  if(t.dataset.vhpw!==undefined){ vhKeepNew(); VH_PW=t.dataset.vhpw||null; renderAccounts(); const i=document.getElementById('vhPwIn'); if(i) i.focus(); return; }
+  if(t.dataset.vhpwsave){ const pw=(document.getElementById('vhPwIn')||{}).value||''; if(pw.length<6){ toast('Use at least 6 characters.'); return; }
+    t.disabled=true; const {error}=await sb.rpc('coach_set_password',{target:t.dataset.vhpwsave,new_password:pw});
+    if(error){ t.disabled=false; toast('Could not set it: '+error.message); return; }
+    VH_PW=null; renderAccounts(); toast('Password changed. He can sign in with the new one now.'); }
+});
 </script>
 
-<p class="appver">Version: Nov 24, 2026 · 8:30 PM · Sandlot design</p>
+<p class="appver">Version: Nov 30, 2026 · coach-made logins</p>
 </body>
 </html>

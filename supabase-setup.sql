@@ -14,8 +14,10 @@ create table if not exists public.profiles (
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, full_name, email)
-  values (new.id, coalesce(new.raw_user_meta_data->>'full_name',''), coalesce(new.email,''))
+  -- The very first account ever made is the head coach. Everyone after starts as a player.
+  insert into public.profiles (id, full_name, email, role)
+  values (new.id, coalesce(new.raw_user_meta_data->>'full_name',''), coalesce(new.email,''),
+          case when exists (select 1 from public.profiles) then 'player' else 'coach' end)
   on conflict (id) do nothing;
   return new;
 end $$;
@@ -69,7 +71,7 @@ drop policy if exists "player_data update" on public.player_data;
 create policy "player_data read"   on public.player_data for select to authenticated
   using (user_id = auth.uid() or public.is_coach());
 create policy "player_data insert" on public.player_data for insert to authenticated
-  with check (user_id = auth.uid());
+  with check (user_id = auth.uid() or public.is_coach());
 create policy "player_data update" on public.player_data for update to authenticated
   using (user_id = auth.uid() or public.is_coach());
 
@@ -105,6 +107,21 @@ create policy "videos upload" on storage.objects for insert to authenticated
 create policy "videos delete" on storage.objects for delete to authenticated
   using (bucket_id = 'videos' and (storage.foldername(name))[1] = auth.uid()::text);
 
--- ========== 5. Make yourself the first coach ==========
--- After you create your account in the app, run this line once (with your email):
--- update public.profiles set role = 'coach' where email = 'YOUR-EMAIL-HERE';
+-- ========== 5. Coaches set passwords from the app ==========
+create extension if not exists pgcrypto with schema extensions;
+create or replace function public.coach_set_password(target uuid, new_password text)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not public.is_coach() then raise exception 'Only a coach can set passwords'; end if;
+  if length(coalesce(new_password,'')) < 6 then raise exception 'Use at least 6 characters'; end if;
+  update auth.users
+     set encrypted_password = extensions.crypt(new_password, extensions.gen_salt('bf')), updated_at = now()
+   where id = target;
+  if not found then raise exception 'No login found for that person'; end if;
+end $$;
+revoke all on function public.coach_set_password(uuid, text) from public, anon;
+grant execute on function public.coach_set_password(uuid, text) to authenticated;
+
+-- ========== 6. The first coach ==========
+-- Open the site with ?setup on the end (…/velo-house/?setup) and create your own account.
+-- The first account is made the coach automatically. Add every other login from Coach's View > Accounts.
