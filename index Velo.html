@@ -6379,6 +6379,13 @@ function renderAccount(){
     <h3 id="acctH">${setup?'Set up your plan':esc(S.name||'Your account')}</h3>
     ${setup?'<p class="hint" style="margin:4px 0 0">Your profile is set. Check it over, fix anything that is off, then check your week on Home. Your coach sets your bullpen and off days.</p>':''}
     <div class="stack" style="gap:18px;margin-top:12px">
+      ${window.CLOUD_MODE&&ME&&!VIEWING()?`<div class="vhpw stack" style="gap:8px;padding:12px;border:2px solid var(--ink);border-radius:12px">
+        <span class="lbl">Change your password</span>
+        ${window.VH_STARTER?'<p class="hint" style="margin:0"><b>You signed in with the starter password.</b> Pick your own now so only you can get into your account.</p>':''}
+        <input id="aPw1" type="password" autocomplete="new-password" placeholder="New password (at least 6 characters)">
+        <input id="aPw2" type="password" autocomplete="new-password" placeholder="Type it again">
+        <button type="button" class="btn" id="aPwGo" style="align-self:flex-start">Save new password</button>
+        <span class="hint" id="aPwMsg" role="status"></span></div>`:''}
       ${isCoachUser()&&!VIEWING()?`<button type="button" class="btn ${VH_OPEN?'ghost':''}" id="aAddProf">${VH_OPEN?'Close new profile':'+ Add a new profile'}</button>${VH_OPEN?vhNewFormHTML(false):''}`:''}
       <div class="field"><label for="aName">Full name</label><input id="aName" type="text" value="${esc(S.name||'')}" autocomplete="name" placeholder="First and last name"></div>
       ${coach?profileFields():`<div class="field"><span class="lbl">Class</span><div class="seg seg4" id="aGrade">${GRADES.map(g=>`<button type="button" data-v="${g[0]}" aria-pressed="${S.grade===g[0]}">${g[1]}</button>`).join('')}</div></div>
@@ -6612,7 +6619,9 @@ if(CLOUD){
       } else {
         const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
         if(error) throw new Error(/invalid/i.test(error.message)?'That email and password don\'t match. Try again or reset your password.':error.message);
+        window.VH_STARTER = pass==='VeloHouse';
         await afterLogin(data.user);
+        if(window.VH_STARTER) setTimeout(()=>{ openAccount(); const i=document.getElementById('aPw1'); if(i){ i.closest('.vhpw').scrollIntoView({block:'center'}); i.focus(); } },400);
       }
     }catch(err){ setGateMsg(err.message||String(err)); }
     finally{ btn.disabled=false; }
@@ -6843,6 +6852,18 @@ function renderAccounts(){
     ${form}${live?group('acoach','Coaches',coaches,'No coaches yet.')+group('aplayer','Pitchers',players,'No pitchers yet. Add one above.'):''}`;
   const r=document.getElementById('vhAcctRefresh'); if(r) r.onclick=async()=>{ r.disabled=true; try{ await loadTeam(); }catch(e){} renderCoach(); };
 }
+document.addEventListener('click',async e=>{
+  const b=e.target.closest&&e.target.closest('#aPwGo'); if(!b) return;
+  const a=document.getElementById('aPw1').value, c=document.getElementById('aPw2').value, m=document.getElementById('aPwMsg');
+  if(a.length<6){ m.textContent='Use at least 6 characters.'; return; }
+  if(a!==c){ m.textContent='Those two don\'t match. Type them again.'; return; }
+  if(a==='VeloHouse'){ m.textContent='Pick something other than the starter password.'; return; }
+  b.disabled=true; m.textContent='Saving…';
+  const {error}=await sb.auth.updateUser({password:a}); b.disabled=false;
+  if(error){ m.textContent='Could not change it: '+error.message; return; }
+  window.VH_STARTER=false; document.getElementById('aPw1').value=''; document.getElementById('aPw2').value='';
+  m.textContent='Saved. Use your new password next time you sign in.'; toast('Password changed');
+});
 let VH_PW=null, VH_DEFAULT_PW='VeloHouse', VH_NEW={role:'player',hand:'R',pass:'VeloHouse'}, VH_TMP=null, VH_OPEN=false;
 function vhNewFormHTML(panel){
   const f=VH_NEW, live=!!window.CLOUD_MODE;
@@ -6908,6 +6929,6 @@ document.addEventListener('click',async e=>{
 });
 </script>
 
-<p class="appver">Version: Nov 30, 2026 · 7:55 AM · default password VeloHouse</p>
+<p class="appver">Version: Nov 30, 2026 · 8:10 AM · change your password</p>
 </body>
 </html>
