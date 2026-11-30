@@ -6843,7 +6843,7 @@ function renderAccounts(){
     ${form}${live?group('acoach','Coaches',coaches,'No coaches yet.')+group('aplayer','Pitchers',players,'No pitchers yet. Add one above.'):''}`;
   const r=document.getElementById('vhAcctRefresh'); if(r) r.onclick=async()=>{ r.disabled=true; try{ await loadTeam(); }catch(e){} renderCoach(); };
 }
-let VH_PW=null, VH_NEW={role:'player',hand:'R'}, VH_TMP=null, VH_OPEN=false;
+let VH_PW=null, VH_DEFAULT_PW='VeloHouse', VH_NEW={role:'player',hand:'R',pass:'VeloHouse'}, VH_TMP=null, VH_OPEN=false;
 function vhNewFormHTML(panel){
   const f=VH_NEW, live=!!window.CLOUD_MODE;
   return `<section class="${panel?'panel ':''}stack vhnew" style="gap:10px"><h2 class="h2" style="font-size:20px">Add a new profile</h2>
@@ -6852,7 +6852,7 @@ function vhNewFormHTML(panel){
     <div class="seg vhn-role"><button type="button" data-v="player" aria-pressed="${f.role!=='coach'}">Pitcher</button><button type="button" data-v="coach" aria-pressed="${f.role==='coach'}">Coach</button></div>
     <div class="field"><label>Full name</label><input class="vhn-name" type="text" autocomplete="off" value="${esc(f.name||'')}" placeholder="First and last name"></div>
     <div class="field"><label>Email</label><input class="vhn-email" type="email" inputmode="email" autocomplete="off" value="${esc(f.email||'')}" placeholder="him@email.com"></div>
-    <div class="field"><label>Password</label><input class="vhn-pass" type="text" autocomplete="off" value="${esc(f.pass||'')}" placeholder="At least 6 characters"></div>
+    <div class="field"><label>Password</label><input class="vhn-pass" type="text" autocomplete="off" value="${esc(f.pass==null?VH_DEFAULT_PW:f.pass)}" placeholder="At least 6 characters"></div>
     ${f.role==='coach'?'':`<div class="field"><span class="lbl">Throws</span><div class="seg vhn-hand"><button type="button" data-v="R" aria-pressed="${f.hand!=='L'}">Right</button><button type="button" data-v="L" aria-pressed="${f.hand==='L'}">Left</button></div></div>`}
     <button class="btn" type="button" data-vhn-go>Create ${f.role==='coach'?'coach':'pitcher'} profile</button>
     <p class="hint vhn-msg" style="margin:0">${live?'':'Your database isn\'t connected yet, so profiles can\'t be saved. This works as soon as it is.'}</p></section>`;
@@ -6884,7 +6884,7 @@ async function vhCreateLogin(root){
       if(ins.error) throw ins.error;
     }
     const unconfirmed=!data.session;
-    VH_NEW={role:f.role,hand:f.hand};
+    VH_NEW={role:f.role,hand:f.hand,pass:VH_DEFAULT_PW};
     await loadTeam(); try{ if(!document.getElementById('acctSheet').hidden) renderAccount(); else renderCoach(); }catch(e){}
     toast(`${name}'s profile is ready.`);
     const m2=document.querySelector('.vhnew .vhn-msg'); if(m2) m2.textContent = unconfirmed
@@ -6908,6 +6908,6 @@ document.addEventListener('click',async e=>{
 });
 </script>
 
-<p class="appver">Version: Nov 30, 2026 · 7:55 AM · add profiles from Account</p>
+<p class="appver">Version: Nov 30, 2026 · 7:55 AM · default password VeloHouse</p>
 </body>
 </html>
