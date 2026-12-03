@@ -1563,6 +1563,9 @@ input[type=text],input[type=number],input[type=date],input[type=search],input[ty
 
 button.hi *,tr.hi td:first-child,tr.hi td:first-child *{color:#fff!important}
 button.hi .ic{color:#9BD3F4!important}
+
+.drow .dz.dz-test{grid-template-columns:minmax(78px,.9fr) minmax(0,2fr)!important;margin-top:6px}
+.drow .dz.dz-test+.dz.dz-test{margin-top:6px}
 </style>
 </head>
 <body>
@@ -1792,7 +1795,12 @@ const PK_OPTS={preThrow:['Pre-Throw 1','Pre-Throw 2','Pre-Throw 3'],plyo:['Plyo 
 const PK_FLD=[['preThrow','Pre-throw'],['plyo','Plyo'],['post','After you throw'],['cond','Conditioning']];
 const PG={tab:'day',q:'',g:'all',f:'',vid:false,open:null,set:null,tpl:null,ed:null,asg:null,inSheet:false};
 
-function pkLib(){ const cs=coachS(); const L=cs.vhLib=cs.vhLib||{}; L.sets=L.sets||{}; L.tpls=L.tpls||{}; L.vids=L.vids||{}; return L; }
+// Built-in drill set every coach starts with (added once; a coach can still edit or delete it)
+const VELO_TEST_DOSE='2 warm-up @ 80%, 90% | 3 live @ 100%';
+const VELO_TEST={n:'Velo Testing',items:[['figure-8-rockers','Figure 8 Rocker'],['inward-turn-janitor-walking-inward-turn','Inward Turn'],['turn-n-burns','Turn & Burn']].map(([id,n])=>({id,n,d:VELO_TEST_DOSE}))};
+function pkLib(){ const cs=coachS(); const L=cs.vhLib=cs.vhLib||{}; L.sets=L.sets||{}; L.tpls=L.tpls||{}; L.vids=L.vids||{};
+  if(!L.seedVT){ L.seedVT=1; if(!Object.values(L.sets).some(x=>x&&x.n==='Velo Testing')) L.sets['velo-testing']=JSON.parse(JSON.stringify(VELO_TEST)); }
+  return L; }
 function pkSaveLib(){ if(!VIEW) save(); }
 const pkId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function pkVid(d){ const v=pkLib().vids[d.id]; return v||(d.v[0]&&d.v[0][1])||''; }
@@ -1800,7 +1808,7 @@ function pkAuto(kind){ const l=PK_LVL[PK_INT[kind]]; return l?{preThrow:'Pre-Thr
 // A drill as it is stored on a pitcher's day: everything his app needs, so it never has to look anything up
 function pkSnap(it){
   const d=DL_BY[it.id]; if(!d) return {id:it.id,n:it.n||it.id,d:it.d||'',c:it.c||'',v:it.v||''};
-  return {id:d.id,n:d.n,d:(it.d!==undefined&&it.d!=='')?it.d:(d.d||''),c:d.c||d.t||'',v:pkVid(d)};
+  return {id:d.id,n:it.n||d.n,d:(it.d!==undefined&&it.d!=='')?it.d:(d.d||''),c:d.c||d.t||'',v:pkVid(d)};
 }
 const pkDays=a=>{ a.coach=a.coach||{weeks:{},overrides:{}}; return a.coach.days=a.coach.days||{}; };
 
@@ -2265,7 +2273,12 @@ function pkDose(d){
   const w=[],use=[],eff=p.e?[p.e]:[]; (p.w?p.w.split(/\s*·\s*/):[]).forEach(x=>{ if(!x) return; if(/%/.test(x)) eff.push(x); else if(/\d\s*(g|lbs?|kg|oz)\b/i.test(x)) w.push(x); else use.push(x); });
   return {s:p.s||'1', r:p.r.replace(/\bea\b\.?/i,'each side'), w:w.join(' · ').replace(/\//g,'/\u200b'), use:use.join(' · '), eff:eff.join(' · ')};
 }
+// Testing doses: "2 warm-up @ 80%, 90% | 3 live @ 100%"
+const PK_TEST_RE=/^\s*(\d+)\s*warm-?ups?\s*@\s*([^|]+?)\s*\|\s*(\d+)\s*live\s*@\s*(.+?)\s*$/i;
 function pkDoseHTML(d){
+  const tm=PK_TEST_RE.exec(String(d||''));
+  if(tm){ const c=(l,v)=>`<span class="dzc"><i>${l}</i><b>${esc(v)}</b></span>`;
+    return `<div class="dz dz-test">${c('Warm-ups',tm[1])}${c('Effort',tm[2].replace(/\s*,\s*/g,' → '))}</div><div class="dz dz-test">${c('Live',tm[3])}${c('Effort',tm[4])}</div>`; }
   const x=pkDose(d); if(!x) return '';
   if(x.note) return `<div class="dz"><span class="dzc dzn"><i>Do</i><b>${esc(x.note)}</b></span></div>`;
   const c=(l,v,cls)=>v?`<span class="dzc ${cls||''}"><i>${l}</i><b>${esc(v)}</b></span>`:'';
@@ -6936,6 +6949,6 @@ document.addEventListener('click',async e=>{
 });
 </script>
 
-<p class="appver">Version: Dec 3, 2026 · Mon / Tue / Thu program days</p>
+<p class="appver">Version: Dec 3, 2026 · Velo Testing drill set</p>
 </body>
 </html>
