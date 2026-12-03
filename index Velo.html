@@ -6952,6 +6952,28 @@ document.addEventListener('click',async e=>{
 });
 </script>
 
-<p class="appver">Version: Dec 3, 2026 · 2:05 PM · Velo Testing sets</p>
+<p class="appver">Version: Dec 3, 2026 · 2:10 PM · auto update</p>
+<script>
+// Update check: if a newer version is on the site, show a bar that loads it fresh (skips the phone's saved copy)
+(function(){
+  const mine=(document.querySelector('.appver')||{}).textContent||'';
+  let shown=false, last=0;
+  async function check(){
+    if(shown||!/^https?:/.test(location.protocol)||Date.now()-last<60000) return; last=Date.now();
+    try{
+      const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}); if(!r.ok) return;
+      const m=/<p class="appver">([^<]*)<\/p>/.exec(await r.text()); if(!m||!mine||m[1]===mine) return;
+      shown=true; const b=document.createElement('button'); b.type='button'; b.className='vh-update';
+      b.textContent='New version ready. Tap to update.';
+      b.onclick=()=>{ const q=new URLSearchParams(location.search); q.set('v',Date.now()); location.replace(location.pathname+'?'+q.toString()+location.hash); };
+      document.body.appendChild(b);
+    }catch(e){}
+  }
+  window.addEventListener('load',()=>setTimeout(check,3000));
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) check(); });
+  setInterval(check,5*60000);
+})();
+</script>
+<style>.vh-update{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9999;padding:14px 16px;border-radius:14px;border:3px solid #101418;background:#9BD3F4;color:#101418;font:inherit;font-size:17px;font-weight:700;box-shadow:4px 4px 0 #101418;cursor:pointer}</style>
 </body>
 </html>
