@@ -4611,7 +4611,7 @@ function dayStepsCore(p,k){
   if(p&&(p.rtt||p.nt)) return injStepHTML(p)+rttStepsHTML(p,k);
   p=injApply(p);
   const pre=[p.mobility,p.mobility2,p.preThrow,p.plyo].filter(Boolean), post=[p.post].filter(Boolean), cond=[p.cond].filter(Boolean);
-  const hasCD=!!(p.cdrills&&p.cdrills.length), pkOn=typeof pkNoteHTML==='function';
+  const hasCD=!!(p.cdrills&&p.cdrills.length), pkOn=typeof pkNoteHTML==='function', isVT=hasCD&&/velo test/i.test(p.dset||'');
   if(!pre.length&&!post.length&&!cond.length&&!hasCD) return injStepHTML(p)+(pkOn?pkNoteHTML(p)+(pkEditBtn(k)?`<div class="lrow">${pkEditBtn(k)}</div>`:''):'');
   const rx=RX[p.intensity], pc=pitchesOf(p), mound=['live','pen','sb'].includes(p.kind);
   let n=0; const step=(cls,title,sub,body)=>`<div class="step ${cls}"><div class="stephead"><span class="snum">${++n}</span><div><b>${title}</b><small>${sub}</small></div></div>${body?`<div class="stepbody">${body}</div>`:''}</div>`;
@@ -4623,8 +4623,8 @@ function dayStepsCore(p,k){
     <div class="lrow"><span class="lbl">Today's work, in order</span><span class="hint">Tap ✓ when a routine is done · tap it for drills and videos</span>${pkOn?pkEditBtn(k):''}</div>
     ${pkOn?pkNoteHTML(p):''}
     ${pre.length?step('pre','Before you throw',`${/^Med Ball/.test(p.preThrow||'')?'Med ball':'Pre-throw'}, then plyo.`,pre.map(x=>routineRow(x,k,p)).join('')):''}
-    ${hasCD&&pkOn?step('pre pk-step','Drills from your coach','Do these before you throw. Tap a drill for the video.',pkDrillStep(p,k)):''}
-    ${step('thr',p.kind==='nothrow'?'No throw':mound?'Catch play, then '+lcLabel(label(p)):'Catch play',p.kind==='nothrow'?'Rest day for your arm.':'Your throwing for today.',throwBody+(p.rtNote?`<p class="earlynote rtnote">${esc(p.rtNote)}</p>`:''))}
+    ${hasCD&&pkOn&&!isVT?step('pre pk-step','Drills from your coach','Do these before you throw. Tap a drill for the video.',pkDrillStep(p,k)):''}
+    ${step('thr',p.kind==='nothrow'?'No throw':mound?'Catch play, then '+lcLabel(label(p)):isVT?'Catch play, then velo testing':'Catch play',p.kind==='nothrow'?'Rest day for your arm.':isVT?'Catch play first, then your velo testing throws.':'Your throwing for today.',throwBody+(isVT&&pkOn?pkDrillStep(p,k):'')+(p.rtNote?`<p class="earlynote rtnote">${esc(p.rtNote)}</p>`:''))}
     ${p.kind==='nothrow'?'':myGripsHTML()}
     ${myVidsHTML(k)}
     ${post.length?step('post','Post-Throw','Arm care: rotator cuff, scap and mobility work. Do it right after you finish throwing.',post.map(x=>routineRow(x,k,p)).join('')):''}
@@ -6981,7 +6981,7 @@ document.addEventListener('click',async e=>{
 });
 </script>
 
-<p class="appver">Version: Dec 3, 2026 · 5:55 PM · before you throw: pre-throw/med ball, then plyo</p>
+<p class="appver">Version: Dec 3, 2026 · 6:20 PM · velo testing with catch play</p>
 <script>
 // Update check: if a newer version is on the site, show a bar that loads it fresh (skips the phone's saved copy)
 (function(){
