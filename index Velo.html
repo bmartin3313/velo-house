@@ -1573,6 +1573,8 @@ button.hi .ic{color:#9BD3F4!important}
 .pk-items li .pk-wu+.pk-srw{grid-column:1/-1;grid-row:3}
 .pk-wu .pk-srw,.pk-wu .pk-srw.pk-srw-big{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
 .pk-wu .pk-srw label{min-width:0}
+
+.penpct{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding:10px 14px;border:3px solid #101418;border-radius:12px;background:#101418;color:#fff;box-shadow:3px 3px 0 #9BD3F4}.penpct span{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#9BD3F4}.penpct b{font-family:var(--display);font-size:20px;color:#fff}
 </style>
 </head>
 <body>
@@ -1796,7 +1798,7 @@ const PK_KL=Object.fromEntries(PK_KINDS);
 const PK_INT={live:'high',pen:'high',sb:'high',toss:'high',mod:'mod',light:'light',nothrow:'none',off:'off'};
 const PK_EVENT={live:'Live / Game',pen:'Bullpen',sb:'Marty’s Short Box'};
 const PK_LVL={high:1,mod:2,light:3};
-const PK_OPTS={preThrow:['Pre-Throw 1','Pre-Throw 2','Pre-Throw 3'],plyo:['Plyo 1','Plyo 2','Plyo 3'],
+const PK_OPTS={preThrow:['Pre-Throw 1','Pre-Throw 2','Pre-Throw 3','Med Ball 1','Med Ball 2','Med Ball 3'],plyo:['Plyo 1','Plyo 2','Plyo 3'],
   post:['Rotator Cuff 1','Rotator Cuff 2','Rotator Cuff 3','Scap 1','Scap 2','Scap 3','Mobility 1','Mobility 2','Mobility 3'],
   cond:['Conditioning 1','Conditioning 2','Conditioning 3','Conditioning 4']};
 const PK_FLD=[['preThrow','Pre-throw'],['plyo','Plyo'],['post','After you throw'],['cond','Conditioning']];
@@ -1867,7 +1869,7 @@ function pkOpenEditor(id,k){
   const a=C.athletes[id]; if(!a) return; if(PG.add) PG.add.ed=null;
   const p=planFor(a,k)||{kind:'off'}, e=pkDays(a)[k]||{};
   PG.ed={id,k,q:'',dr:{kind:p.kind||'off',pitches:pitchesOf(p)||'',preThrow:p.preThrow||'',plyo:p.plyo||'',post:p.post||'',cond:p.cond||'',
-    drills:(e.drills||[]).map(x=>({...x})),setName:e.setName||'',note:e.note||''}};
+    drills:(e.drills||p.cdrills||[]).map(x=>({...x})),setName:e.setName||(e.drills?'':p.dset)||'',note:e.note||''}};
 }
 function pkSaveDay(){
   const E=PG.ed, a=E&&C.athletes[E.id]; if(!a) return;
@@ -2008,6 +2010,15 @@ function pkSetEdHTML(){
 const PROGRAM_DOW=[1,2,4], PK_SLOT_OFF=[0,1,3], PK_SLOT_N=['Monday','Tuesday','Thursday'];
 const pkTplOff=(t,i)=>t&&t.pd===3?Math.floor(i/3)*7+PK_SLOT_OFF[i%3]:i;
 const pkDayName=(i,t)=>{ t=t||PG.tpl; if(t&&t.pd===3) return (i>=3?`Week ${Math.floor(i/3)+1} · `:'')+PK_SLOT_N[i%3]; return (i>=7?`Week ${Math.floor(i/7)+1} · `:'')+DOWL[(i+1)%7]; };
+// Team schedule from the "Velo House 26-27" Google Sheet: every pitcher's baseline. A coach's edit to one pitcher's day still wins.
+const PROGRAM_SCHED={"2026-11-02":{"kind":"light","preThrow":"Pre-Throw 3","plyo":"Plyo 3","post":"Rotator Cuff 1"},"2026-11-03":{"kind":"mod","preThrow":"Pre-Throw 2","plyo":"Plyo 2","post":"Scap 1"},"2026-11-05":{"kind":"light","preThrow":"Pre-Throw 3","plyo":"Plyo 3","post":"Mobility 1"},"2026-11-09":{"kind":"light","preThrow":"Pre-Throw 3","plyo":"Plyo 3","post":"Rotator Cuff 1"},"2026-11-10":{"kind":"mod","preThrow":"Pre-Throw 2","plyo":"Plyo 2","post":"Scap 1"},"2026-11-12":{"kind":"light","preThrow":"Pre-Throw 3","plyo":"Plyo 3","post":"Mobility 1"},"2026-11-16":{"kind":"light","preThrow":"Pre-Throw 3","plyo":"Plyo 3","post":"Rotator Cuff 1"},"2026-11-17":{"kind":"toss","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Mobility 1"},"2026-11-19":{"kind":"light","preThrow":"Pre-Throw 3","plyo":"Plyo 3","post":"Scap 1"},"2026-11-23":{"kind":"light","preThrow":"Pre-Throw 3","plyo":"Plyo 3","post":"Rotator Cuff 1"},"2026-11-24":{"kind":"toss","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Mobility 1"},"2026-11-26":{"kind":"off"},"2026-11-30":{"kind":"toss","preThrow":"Med Ball 1","plyo":"Plyo 1","post":"Mobility 1"},"2026-12-01":{"kind":"light","preThrow":"Med Ball 3","plyo":"Plyo 3","post":"Rotator Cuff 1"},"2026-12-03":{"kind":"toss","preThrow":"Med Ball 1","plyo":"Plyo 1","post":"Scap 1"},"2026-12-07":{"kind":"toss","preThrow":"Med Ball 1","plyo":"Plyo 1","post":"Mobility 1"},"2026-12-08":{"kind":"light","preThrow":"Med Ball 3","plyo":"Plyo 3","post":"Rotator Cuff 1"},"2026-12-10":{"kind":"toss","preThrow":"Med Ball 1","plyo":"Plyo 1","post":"Scap 1","velo":1},"2026-12-14":{"kind":"toss","preThrow":"Med Ball 1","plyo":"Plyo 1","post":"Mobility 1"},"2026-12-15":{"kind":"light","preThrow":"Med Ball 3","plyo":"Plyo 3","post":"Rotator Cuff 1"},"2026-12-17":{"kind":"toss","preThrow":"Med Ball 1","plyo":"Plyo 1","post":"Scap 1","velo":1},"2026-12-21":{"kind":"toss","preThrow":"Med Ball 1","plyo":"Plyo 1","post":"Mobility 1"},"2026-12-22":{"kind":"light","preThrow":"Med Ball 3","plyo":"Plyo 3","post":"Rotator Cuff 1"},"2026-12-24":{"kind":"off"},"2026-12-28":{"kind":"toss","preThrow":"Med Ball 1","plyo":"Plyo 1","post":"Mobility 1"},"2026-12-29":{"kind":"light","preThrow":"Med Ball 3","plyo":"Plyo 3","post":"Rotator Cuff 1"},"2026-12-31":{"kind":"off"},"2027-01-04":{"kind":"toss","preThrow":"Med Ball 1","plyo":"Plyo 1","post":"Mobility 1"},"2027-01-05":{"kind":"light","preThrow":"Med Ball 3","plyo":"Plyo 3","post":"Rotator Cuff 1"},"2027-01-07":{"kind":"toss","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Mobility 2","velo":1},"2027-01-11":{"kind":"light","preThrow":"Pre-Throw 3","plyo":"Plyo 3","post":"Rotator Cuff 2"},"2027-01-12":{"kind":"mod","preThrow":"Pre-Throw 2","plyo":"Plyo 2","post":"Scap 2"},"2027-01-14":{"kind":"pen","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Mobility 2","pen":70},"2027-01-18":{"kind":"light","preThrow":"Pre-Throw 3","plyo":"Plyo 3","post":"Rotator Cuff 2"},"2027-01-19":{"kind":"mod","preThrow":"Pre-Throw 2","plyo":"Plyo 2","post":"Scap 2"},"2027-01-21":{"kind":"pen","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Mobility 2","pen":70},"2027-01-25":{"kind":"toss","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Scap 2"},"2027-01-26":{"kind":"light","preThrow":"Pre-Throw 3","plyo":"Plyo 3","post":"Rotator Cuff 2"},"2027-01-28":{"kind":"pen","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Mobility 2","pen":80},"2027-02-01":{"kind":"toss","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Scap 2"},"2027-02-02":{"kind":"light","preThrow":"Pre-Throw 3","plyo":"Plyo 3","post":"Rotator Cuff 2"},"2027-02-04":{"kind":"pen","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Mobility 2","pen":80},"2027-02-08":{"kind":"toss","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Scap 2"},"2027-02-09":{"kind":"light","preThrow":"Pre-Throw 3","plyo":"Plyo 3","post":"Rotator Cuff 2"},"2027-02-11":{"kind":"pen","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Mobility 2","pen":90},"2027-02-15":{"kind":"toss","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Scap 2"},"2027-02-16":{"kind":"light","preThrow":"Pre-Throw 3","plyo":"Plyo 3","post":"Rotator Cuff 2"},"2027-02-18":{"kind":"pen","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Mobility 2","pen":90},"2027-02-22":{"kind":"toss","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Scap 2"},"2027-02-23":{"kind":"light","preThrow":"Pre-Throw 3","plyo":"Plyo 3","post":"Rotator Cuff 2"},"2027-02-25":{"kind":"pen","preThrow":"Pre-Throw 1","plyo":"Plyo 1","post":"Mobility 2","pen":100}};
+function pkProgramSched(W){ for(const k in W){ const e=PROGRAM_SCHED[k], p=W[k]; if(!e||!p) continue;
+  ['event','pl','game','rtt','nt','rtNote','opt','cond','nerve','cdrills','dset'].forEach(x=>delete p[x]);
+  p.kind=e.kind; p.intensity=PK_INT[e.kind]; p.auto=false; p.ckind=true;
+  if(e.kind==='off'){ delete p.preThrow; delete p.plyo; delete p.post; continue; }
+  p.preThrow=e.preThrow; p.plyo=e.plyo; p.post=e.post;
+  if(e.pen){ p.event=`Bullpen at ${e.pen}% effort`; p.penPct=e.pen; }
+  if(e.velo&&typeof VELO_TEST!=='undefined'){ p.cdrills=VELO_TEST.items.map(pkSnap); p.dset='Velo Testing'; } } }
 function pkProgramDays(W){ for(const k in W){ const p=W[k]; if(!p||PROGRAM_DOW.includes(parse(k).getDay())) continue;
   ['event','pl','game','rtt','nt','rtNote','opt','preThrow','plyo','post','cond','nerve'].forEach(x=>delete p[x]); p.kind='off'; p.intensity='off'; p.auto=false; } }
 const pkMonday=k=>{ const d=parse(k); return ymd(addDays(d,-((d.getDay()+6)%7))); };
@@ -4601,7 +4612,7 @@ function dayStepsCore(p,k){
   let n=0; const step=(cls,title,sub,body)=>`<div class="step ${cls}"><div class="stephead"><span class="snum">${++n}</span><div><b>${title}</b><small>${sub}</small></div></div>${body?`<div class="stepbody">${body}</div>`:''}</div>`;
   const throwBody = p.kind==='nothrow'
     ? `<div class="throwc no"><b>No throwing today</b><span>${p._injNone?'You are on the injured list. No throwing until your coaches say so.':'Your arm rests. Don\'t pick up a ball.'}</span></div>`
-    : `<div class="throwc ${rx.cls}">${kindIcon(p.kind)}<div><b>${mound?esc(label(p))+(pc?` · ${pc} pitches`:''):p.kind==='toss'?'High-intensity throw (no mound)':esc(label(p))+' catch play'}</b><span>${p.game?'Game day. Do your full warm-up, then pitch your game. Log your pitch count after.':p.kind==='sb'?`Off the mound, to a catcher 10–15 ft in front of home plate, at about 80% effort${pc?`. ${pc} pitches`:''}. Follow the script below.`:mound?`After your warm-up, throw your ${esc(lcLabel(label(p)))}${pc?`: ${pc} pitches`:''} with game intent. Follow the script below, pitch by pitch.`:`Effort ${rx.rpe} · ${rx.dist} · ${rx.vol}`}</span></div><button type="button" class="whatbtn" data-info="${p.kind}">What's this?</button></div>${earlyNote(p.kind,k)?`<p class="earlynote">${esc(earlyNote(p.kind,k))}</p>`:''}${mound&&!p.game?penScriptHTML(p):''}`;
+    : `<div class="throwc ${rx.cls}">${kindIcon(p.kind)}<div><b>${mound?esc(label(p))+(pc?` · ${pc} pitches`:''):p.kind==='toss'?'High-intensity throw (no mound)':esc(label(p))+' catch play'}</b><span>${p.game?'Game day. Do your full warm-up, then pitch your game. Log your pitch count after.':p.kind==='sb'?`Off the mound, to a catcher 10–15 ft in front of home plate, at about 80% effort${pc?`. ${pc} pitches`:''}. Follow the script below.`:p.penPct?`After your warm-up and catch play (${RX.high.rpe}), throw your bullpen${pc?`: ${pc} pitches`:''} at ${p.penPct}% effort.`:mound?`After your warm-up, throw your ${esc(lcLabel(label(p)))}${pc?`: ${pc} pitches`:''} with game intent. Follow the script below, pitch by pitch.`:`Effort ${rx.rpe} · ${rx.dist} · ${rx.vol}`}</span></div><button type="button" class="whatbtn" data-info="${p.kind}">What's this?</button></div>${earlyNote(p.kind,k)?`<p class="earlynote">${esc(earlyNote(p.kind,k))}</p>`:''}${mound&&!p.game?penScriptHTML(p):''}`;
   return `<div class="steps">
     ${injStepHTML(p)}
     <div class="lrow"><span class="lbl">Today's work, in order</span><span class="hint">Tap ✓ when a routine is done · tap it for drills and videos</span>${pkOn?pkEditBtn(k):''}</div>
@@ -5588,6 +5599,7 @@ function planFor(st,k){
     // Before you throw = Pre-Throw and Plyo only: no warm-up mobility (A-D) on any day
     for(const d in c[wk]){ const x=c[wk][d]; if(x){ delete x.mobility; delete x.mobility2; } }
     if(typeof pkProgramDays==='function') pkProgramDays(c[wk]);
+    if(typeof pkProgramSched==='function') pkProgramSched(c[wk]);
     if(typeof pkApply==='function') pkApply(st,wk,c[wk]); }
   return c[wk][k]||null;
 }
@@ -5738,7 +5750,7 @@ function renderDetail(){
     </div>
     <div class="hero-body">
       <div class="daywhy"><b class="k">Why</b><span>${whyDay(p,k,byCoachDay)}</span></div>
-      ${p.rtt||p.nt?'':rx.rpe?`<div class="stats"><div><span>RPE</span><b>${rx.rpe}</b></div><div><span>Distance</span><b>${rx.dist}</b></div><div><span>Volume</span><b>${rx.vol}</b></div></div>`:`<p class="hint">${p.kind==='off'?'Full day off. No training.':'No throwing today.'+(p.cond?' Conditioning only.':'')}</p>`}
+      ${p.rtt||p.nt?'':rx.rpe?`<div class="stats"><div><span>${p.penPct?'Catch play RPE':'RPE'}</span><b>${rx.rpe}</b></div><div><span>Distance</span><b>${rx.dist}</b></div><div><span>Volume</span><b>${rx.vol}</b></div></div>${p.penPct?`<div class="penpct"><span>Bullpen pitches</span><b>${p.penPct}% effort</b></div>`:''}`:`<p class="hint">${p.kind==='off'?'Full day off. No training.':'No throwing today.'+(p.cond?' Conditioning only.':'')}</p>`}
       <button type="button" class="whatbtn" data-info="${p.kind}">What does ${/^[aeiou]/i.test(label(p))?'an':'a'} ${esc(lcLabel(label(p)))} day mean?</button>
       <div class="row hero-actions">${logBtn}${editBtn}${ovr}</div>
       ${upNext(k)}
@@ -6964,7 +6976,7 @@ document.addEventListener('click',async e=>{
 });
 </script>
 
-<p class="appver">Version: Dec 3, 2026 · 2:25 PM · warm-up sets on any drill</p>
+<p class="appver">Version: Dec 3, 2026 · 3:30 PM · team schedule through February</p>
 <script>
 // Update check: if a newer version is on the site, show a bar that loads it fresh (skips the phone's saved copy)
 (function(){
