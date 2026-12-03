@@ -1988,7 +1988,12 @@ function pkSetEdHTML(){
 }
 
 // ---------- program templates ----------
-const pkDayName=i=>(i>=7?`Week ${Math.floor(i/7)+1} · `:'')+DOWL[(i+1)%7];
+// The program runs Monday, Tuesday and Thursday only. Every other day is off unless a coach sets it.
+const PROGRAM_DOW=[1,2,4], PK_SLOT_OFF=[0,1,3], PK_SLOT_N=['Monday','Tuesday','Thursday'];
+const pkTplOff=(t,i)=>t&&t.pd===3?Math.floor(i/3)*7+PK_SLOT_OFF[i%3]:i;
+const pkDayName=(i,t)=>{ t=t||PG.tpl; if(t&&t.pd===3) return (i>=3?`Week ${Math.floor(i/3)+1} · `:'')+PK_SLOT_N[i%3]; return (i>=7?`Week ${Math.floor(i/7)+1} · `:'')+DOWL[(i+1)%7]; };
+function pkProgramDays(W){ for(const k in W){ const p=W[k]; if(!p||PROGRAM_DOW.includes(parse(k).getDay())) continue;
+  ['event','pl','game','rtt','nt','rtNote','opt','preThrow','plyo','post','cond','nerve'].forEach(x=>delete p[x]); p.kind='off'; p.intensity='off'; p.auto=false; } }
 const pkMonday=k=>{ const d=parse(k); return ymd(addDays(d,-((d.getDay()+6)%7))); };
 const pkNextMonday=()=>{ const m=pkMonday(TODAY); return m===TODAY?m:ymd(addDays(parse(m),7)); };
 const pkNewDay=()=>({kind:'',pitches:'',preThrow:'keep',plyo:'keep',post:'keep',cond:'keep',set:'',note:''});
@@ -1996,7 +2001,7 @@ function pkTplsHTML(){
   if(PG.tpl) return pkTplEdHTML();
   const t=Object.entries(pkLib().tpls);
   return `<section class="panel stack"><div class="lrow pk-head"><div><h2 class="h2" style="font-size:22px">Program templates</h2><p class="hint">A run of days: a week, two weeks, a month. Build it once and put it on as many pitchers as you want, starting any date. After that you can still change any one pitcher's day without touching the template or anyone else.</p></div><button type="button" class="btn" data-pk="newtpl">+ New template</button></div>
-    ${t.length?t.map(([id,x])=>`<div class="pk-card"><div><b>${esc(x.n)}</b><small>${x.days.length>=7&&x.days.length%7===0?`${x.days.length/7} week${x.days.length===7?'':'s'}`:`${x.days.length} day${x.days.length===1?'':'s'}`} · ${esc(x.days.slice(0,7).map((d,i)=>DOW[(i+1)%7]+' '+(d.kind?PK_KL[d.kind]:'keep')).join(' · '))}${x.days.length>7?'…':''}</small></div><div class="row pk-row"><button type="button" class="btn sm" data-pkassign="tpl:${id}">Assign</button><button type="button" class="btn ghost sm" data-pkedittpl="${id}">Edit</button><button type="button" class="btn ghost sm" data-pkduptpl="${id}">Copy</button></div></div>`).join(''):'<p class="hint">No templates yet.</p>'}
+    ${t.length?t.map(([id,x])=>`<div class="pk-card"><div><b>${esc(x.n)}</b><small>${x.pd===3?`${Math.ceil(x.days.length/3)} week${x.days.length>3?'s':''}`:x.days.length>=7&&x.days.length%7===0?`${x.days.length/7} week${x.days.length===7?'':'s'}`:`${x.days.length} day${x.days.length===1?'':'s'}`} · ${esc(x.days.slice(0,x.pd===3?3:7).map((d,i)=>pkDayName(i,x).slice(0,3)+' '+(d.kind?PK_KL[d.kind]:'keep')).join(' · '))}${x.days.length>(x.pd===3?3:7)?'…':''}</small></div><div class="row pk-row"><button type="button" class="btn sm" data-pkassign="tpl:${id}">Assign</button><button type="button" class="btn ghost sm" data-pkedittpl="${id}">Edit</button><button type="button" class="btn ghost sm" data-pkduptpl="${id}">Copy</button></div></div>`).join(''):'<p class="hint">No templates yet.</p>'}
   </section>${PG.asg&&PG.asg.kind==='tpl'?pkAssignHTML():''}`;
 }
 function pkTplEdHTML(){
@@ -2004,8 +2009,8 @@ function pkTplEdHTML(){
   const rsel=(i,f)=>pkSel(`data-pktd="${i}:${f}"`,t.days[i][f],[['keep',f==='preThrow'||f==='plyo'?'Auto':'Keep his plan'],['','None'],...PK_OPTS[f]],null);
   return `<section class="panel stack"><div class="lrow pk-head"><h2 class="h2" style="font-size:22px">${t.id?'Edit':'New'} template</h2><button type="button" class="btn ghost sm" data-pk="closetpl">Back</button></div>
     <div class="field"><label>Name</label><input type="text" data-pktplname value="${esc(t.n)}" placeholder="e.g. Week 1 build-up"></div>
-    <p class="hint">Each week runs Monday to Sunday. "Keep his plan" leaves that part of his day alone. Auto pre-throw and plyo follow the day type: high = 1, moderate = 2, light = 3.</p>
-    <div class="pk-days">${t.days.map((dy,i)=>`<div class="pk-day"><div class="pk-dayh"><b>${pkDayName(i)}</b><span class="pk-ibtn"><button type="button" data-pktdcopy="${i}" title="Copy to the next day" aria-label="Copy ${pkDayName(i)} to the next day">⧉</button><button type="button" data-pktdrm="${i}" aria-label="Remove ${pkDayName(i)}">✕</button></span></div>
+    <p class="hint">${t.pd===3?'Your program runs <b>Monday, Tuesday and Thursday</b>. Every other day is off.':'Each week runs Monday to Sunday.'} "Keep his plan" leaves that part of his day alone. Auto pre-throw and plyo follow the day type: high = 1, moderate = 2, light = 3.</p>
+    <div class="pk-days">${t.days.map((dy,i)=>`<div class="pk-day"><div class="pk-dayh"><b>${pkDayName(i)}</b><span class="pk-ibtn">${t.pd===3&&i===t.days.length-1?'':`<button type="button" data-pktdcopy="${i}" title="Copy to the next day" aria-label="Copy ${pkDayName(i)} to the next day">⧉</button>`}<button type="button" data-pktdrm="${i}" title="${t.pd===3?'Clear this day':'Remove'}" aria-label="${t.pd===3?'Clear':'Remove'} ${pkDayName(i)}">✕</button></span></div>
       <div class="pk-grid">
         <div class="field"><label>Day type</label>${pkSel(`data-pktd="${i}:kind"`,dy.kind,PK_KINDS,'Keep his plan')}</div>
         ${PK_EVENT[dy.kind]?`<div class="field"><label>Pitches</label><input type="number" min="0" max="150" data-pktd="${i}:pitches" value="${esc(dy.pitches||'')}"></div>`:''}
@@ -2013,7 +2018,7 @@ function pkTplEdHTML(){
         <div class="field"><label>Drill set</label>${pkSel(`data-pktd="${i}:set"`,dy.set,sets.map(([id,s])=>[id,s.n]),'None')}</div>
       </div>
       <input type="text" data-pktd="${i}:note" value="${esc(dy.note||'')}" placeholder="Note for this day (optional)"></div>`).join('')}</div>
-    <div class="row pk-row"><button type="button" class="btn ghost" data-pk="addweek">+ Add a week</button><button type="button" class="btn ghost" data-pk="addday">+ Add ${pkDayName(t.days.length).replace(/^Week \d+ · /,'')}</button></div>
+    <div class="row pk-row"><button type="button" class="btn ghost" data-pk="addweek">+ Add a week</button>${t.pd===3?(t.days.length>3?'<button type="button" class="btn ghost" data-pk="rmweek">− Remove last week</button>':''):`<button type="button" class="btn ghost" data-pk="addday">+ Add ${pkDayName(t.days.length).replace(/^Week \d+ · /,'')}</button>`}</div>
     <div class="row pk-row"><button type="button" class="btn" data-pk="savetpl">Save template</button>${t.id?'<button type="button" class="btn ghost" data-pk="deltpl">Delete</button>':''}</div>
   </section>`;
 }
@@ -2031,7 +2036,7 @@ function pkTplDay(dy){
 // ---------- assign a set or template to many pitchers ----------
 function pkStartAssign(kind,ref){
   const t=new Date(todayD); const to=ymd(addDays(t,13));
-  PG.asg={kind,ref,ids:[],from:kind==='tpl'?pkNextMonday():TODAY,to,dow:[false,true,true,true,true,true,true],throwOnly:true};
+  PG.asg={kind,ref,ids:[],from:kind==='tpl'?pkNextMonday():TODAY,to,dow:[false,true,true,false,true,false,false],throwOnly:true};
 }
 function pkAssignHTML(){
   const A=PG.asg, L=pkLib(), obj=A.kind==='set'?L.sets[A.ref]:L.tpls[A.ref]; if(!obj) return '';
@@ -2040,9 +2045,9 @@ function pkAssignHTML(){
     <div class="field"><label>Pitchers</label><div class="row pk-row"><button type="button" class="btn ghost sm" data-pk="asgall">Select all</button><button type="button" class="btn ghost sm" data-pk="asgnone">Clear</button></div>
       <div class="pk-who">${list.map(({id,a})=>`<label class="pk-chk"><input type="checkbox" data-pkwho="${id}" ${A.ids.includes(id)?'checked':''}> ${esc(a.name)}</label>`).join('')||'<p class="hint">No pitchers yet.</p>'}</div></div>
     ${tpl?`<div class="pk-grid"><div class="field"><label>Starts the week of</label><input type="date" data-pkasg="from" value="${A.from}"></div></div>
-      <p class="hint">Runs ${cvFmt(A.from)} to ${cvFmt(ymd(addDays(parse(A.from),obj.days.length-1)))}. Template days replace any edits already on those dates. Days left on "Keep his plan" with nothing else set are skipped.</p>`
+      <p class="hint">Runs ${cvFmt(A.from)} to ${cvFmt(ymd(addDays(parse(A.from),pkTplOff(obj,obj.days.length-1))))}. Template days replace any edits already on those dates. Days left on "Keep his plan" with nothing else set are skipped.</p>`
     :`<div class="pk-grid"><div class="field"><label>From</label><input type="date" data-pkasg="from" value="${A.from}"></div><div class="field"><label>To</label><input type="date" data-pkasg="to" value="${A.to}"></div></div>
-      <div class="field"><label>On these days</label><div class="chips">${DOW.map((n,i)=>`<button type="button" class="pk-chip" data-pkdow="${i}" aria-pressed="${A.dow[i]}">${n}</button>`).join('')}</div>
+      <div class="field"><label>On these days</label><div class="chips">${DOW.map((n,i)=>PROGRAM_DOW.includes(i)?`<button type="button" class="pk-chip" data-pkdow="${i}" aria-pressed="${A.dow[i]}">${n}</button>`:'').join('')}</div>
       <label class="pk-chk"><input type="checkbox" data-pkasg="throwOnly" ${A.throwOnly?'checked':''}> Only days he throws (skips off and no-throw days)</label></div>`}
     <div class="row pk-row"><button type="button" class="btn" data-pk="doassign">Assign to ${A.ids.length} pitcher${A.ids.length===1?'':'s'}</button><button type="button" class="btn ghost" data-pk="unassign">Clear my edits on these days</button></div>
   </section>`;
@@ -2050,7 +2055,7 @@ function pkAssignHTML(){
 function pkAssignDates(){
   const A=PG.asg, L=pkLib(), out=[];
   if(!A.from) return out;
-  if(A.kind==='tpl'){ const t=L.tpls[A.ref]; (t?t.days:[]).forEach((dy,i)=>out.push([ymd(addDays(parse(A.from),i)),dy])); return out; }
+  if(A.kind==='tpl'){ const t=L.tpls[A.ref]; (t?t.days:[]).forEach((dy,i)=>out.push([ymd(addDays(parse(A.from),pkTplOff(t,i))),dy])); return out; }
   if(!A.to||A.to<A.from) return out;
   for(let d=parse(A.from); ymd(d)<=A.to && out.length<200; d=addDays(d,1)) if(A.dow[d.getDay()]) out.push([ymd(d),null]);
   return out;
@@ -2119,12 +2124,12 @@ document.addEventListener('click',e=>{
     pkLib().vids[id]=u; pkSaveLib(); PG.open=id; renderPrograms(); toast('Video saved.'); return; }
   if((b=t.closest('[data-pkviddel]'))){ delete pkLib().vids[b.dataset.pkviddel]; pkSaveLib(); PG.open=b.dataset.pkviddel; renderPrograms(); return; }
   if((b=t.closest('[data-pkeditset]'))){ const s=pkLib().sets[b.dataset.pkeditset]; if(s){ PG.set={id:b.dataset.pkeditset,n:s.n,items:s.items.map(x=>({...x})),q:''}; PG.asg=null; renderPrograms(); } return; }
-  if((b=t.closest('[data-pkedittpl]'))){ const x=pkLib().tpls[b.dataset.pkedittpl]; if(x){ PG.tpl={id:b.dataset.pkedittpl,n:x.n,days:x.days.map(d=>({...d}))}; PG.asg=null; renderPrograms(); } return; }
-  if((b=t.closest('[data-pkduptpl]'))){ const x=pkLib().tpls[b.dataset.pkduptpl]; if(x){ PG.tpl={n:x.n+' (copy)',days:x.days.map(d=>({...d}))}; PG.asg=null; renderPrograms(); } return; }
+  if((b=t.closest('[data-pkedittpl]'))){ const x=pkLib().tpls[b.dataset.pkedittpl]; if(x){ PG.tpl={id:b.dataset.pkedittpl,n:x.n,pd:x.pd,days:x.days.map(d=>({...d}))}; PG.asg=null; renderPrograms(); } return; }
+  if((b=t.closest('[data-pkduptpl]'))){ const x=pkLib().tpls[b.dataset.pkduptpl]; if(x){ PG.tpl={n:x.n+' (copy)',pd:x.pd,days:x.days.map(d=>({...d}))}; PG.asg=null; renderPrograms(); } return; }
   if((b=t.closest('[data-pkassign]'))){ const [k,id]=b.dataset.pkassign.split(':'); pkStartAssign(k,id); renderPrograms(); const s=document.getElementById('pkAsg'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); return; }
   if((b=t.closest('[data-pkdow]'))){ PG.asg.dow[+b.dataset.pkdow]=!PG.asg.dow[+b.dataset.pkdow]; renderPrograms(); return; }
-  if((b=t.closest('[data-pktdrm]'))){ PG.tpl.days.splice(+b.dataset.pktdrm,1); renderPrograms(); return; }
-  if((b=t.closest('[data-pktdcopy]'))){ const i=+b.dataset.pktdcopy; PG.tpl.days.splice(i+1,0,{...PG.tpl.days[i]}); renderPrograms(); return; }
+  if((b=t.closest('[data-pktdrm]'))){ const i=+b.dataset.pktdrm; if(PG.tpl.pd===3) PG.tpl.days[i]=pkNewDay(); else PG.tpl.days.splice(i,1); renderPrograms(); return; }
+  if((b=t.closest('[data-pktdcopy]'))){ const i=+b.dataset.pktdcopy; if(PG.tpl.pd===3){ if(i+1<PG.tpl.days.length) PG.tpl.days[i+1]={...PG.tpl.days[i]}; } else PG.tpl.days.splice(i+1,0,{...PG.tpl.days[i]}); renderPrograms(); return; }
   if(!(b=t.closest('[data-pk]'))) return;
   const L=pkLib();
   switch(b.dataset.pk){
@@ -2135,12 +2140,13 @@ document.addEventListener('click',e=>{
     case 'saveset': { const s=PG.set; if(!s.n.trim()){ toast('Give the drill set a name.'); return; } if(!s.items.length){ toast('Add at least one drill.'); return; }
       const id=s.id||pkId(); L.sets[id]={n:s.n.trim(),items:s.items.map(x=>({id:x.id,d:x.d||''}))}; PG.add.set=null; pkSaveLib(); PG.set=null; renderPrograms(); toast('Drill set saved.'); break; }
     case 'delset': { if(PG.set.id) delete L.sets[PG.set.id]; pkSaveLib(); PG.set=null; renderPrograms(); toast('Drill set deleted.'); break; }
-    case 'newtpl': PG.tpl={n:'',days:Array.from({length:7},pkNewDay)}; PG.asg=null; renderPrograms(); break;
+    case 'newtpl': PG.tpl={n:'',pd:3,days:Array.from({length:3},pkNewDay)}; PG.asg=null; renderPrograms(); break;
+    case 'rmweek': if(PG.tpl.days.length>3){ PG.tpl.days.splice(-3,3); renderPrograms(); } break;
     case 'closetpl': PG.tpl=null; renderPrograms(); break;
     case 'addday': PG.tpl.days.push(pkNewDay()); renderPrograms(); break;
-    case 'addweek': for(let i=0;i<7;i++) PG.tpl.days.push(pkNewDay()); renderPrograms(); break;
+    case 'addweek': for(let i=0;i<(PG.tpl.pd===3?3:7);i++) PG.tpl.days.push(pkNewDay()); renderPrograms(); break;
     case 'savetpl': { const x=PG.tpl; if(!x.n.trim()){ toast('Give the template a name.'); return; } if(!x.days.length){ toast('Add at least one day.'); return; }
-      const id=x.id||pkId(); L.tpls[id]={n:x.n.trim(),days:x.days.map(d=>({...d}))}; pkSaveLib(); PG.tpl=null; renderPrograms(); toast('Template saved.'); break; }
+      const id=x.id||pkId(); L.tpls[id]={n:x.n.trim(),pd:x.pd,days:x.days.map(d=>({...d}))}; pkSaveLib(); PG.tpl=null; renderPrograms(); toast('Template saved.'); break; }
     case 'deltpl': { if(PG.tpl.id) delete L.tpls[PG.tpl.id]; pkSaveLib(); PG.tpl=null; renderPrograms(); toast('Template deleted.'); break; }
     case 'closeasg': PG.asg=null; renderPrograms(); break;
     case 'closert': PG.rt=null; renderPrograms(); break;
@@ -5553,6 +5559,7 @@ function planFor(st,k){
   if(!c[wk]){ c[wk]=weekScheduleFor(st,wk);
     // Before you throw = Pre-Throw and Plyo only: no warm-up mobility (A-D) on any day
     for(const d in c[wk]){ const x=c[wk][d]; if(x){ delete x.mobility; delete x.mobility2; } }
+    if(typeof pkProgramDays==='function') pkProgramDays(c[wk]);
     if(typeof pkApply==='function') pkApply(st,wk,c[wk]); }
   return c[wk][k]||null;
 }
@@ -6929,6 +6936,6 @@ document.addEventListener('click',async e=>{
 });
 </script>
 
-<p class="appver">Version: Nov 30, 2026 · 10:50 AM · live database</p>
+<p class="appver">Version: Dec 3, 2026 · Mon / Tue / Thu program days</p>
 </body>
 </html>
