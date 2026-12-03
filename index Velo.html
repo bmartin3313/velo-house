@@ -1448,9 +1448,9 @@ body.pk-pitcher [data-hday]{cursor:default}
   --maroon:#101418!important; --maroon-deep:#000!important; --red:#9BD3F4!important; --silver:#5B6470!important; --black:#000!important;
   --bg:#FFFFFF!important; --surface:#FFFFFF!important; --ink:#101418!important; --muted:#4A535E!important; --line:#101418!important; --accent:#1C6FA3!important;
   --cb:#9BD3F4; --soft:#E4E7EB;
-  --hi:#101418!important; --hi-ink:#FFFFFF!important; --hi-bg:#E9EBEE!important; --hi-t:#101418!important;
-  --mo:#9BD3F4!important; --mo-ink:#101418!important; --mo-bg:#E3F3FC!important; --mo-t:#1C5F86!important;
-  --lt:#D9DEE3!important; --lt-ink:#101418!important; --lt-bg:#F1F3F5!important; --lt-t:#3D4651!important;
+  --hi:#D0352B!important; --hi-ink:#FFFFFF!important; --hi-bg:#FCE7E5!important; --hi-t:#B92D24!important;
+  --mo:#F2C230!important; --mo-ink:#101418!important; --mo-bg:#FDF4D6!important; --mo-t:#8A6500!important;
+  --lt:#2E8B57!important; --lt-ink:#FFFFFF!important; --lt-bg:#E2F3E9!important; --lt-t:#25744A!important;
   --nt:#5B6470!important; --nt-ink:#FFFFFF!important; --nt-bg:#ECEEF1!important; --nt-t:#3D4651!important;
   --of:#FFFFFF!important; --of-ink:#4A535E!important; --of-bg:#F7F8F9!important; --of-t:#4A535E!important;
   --display:"Luckiest Guy","Arial Black",sans-serif!important; --body:"Patrick Hand","Comic Sans MS",cursive!important;
@@ -1554,10 +1554,13 @@ input[type=text],input[type=number],input[type=date],input[type=search],input[ty
 .tabs a[aria-current="page"]{background:#fff!important;color:#101418!important;box-shadow:inset 0 5px 0 #9BD3F4!important}
 .tabbar-line{background:#fff!important;height:4px!important}
 /* High days read black everywhere they're a tile */
-.mc.hi,.wd.hi,.hday.hi,.throwc.hi,button.hi,tr.hi td:first-child{background:#101418!important;color:#fff!important;border-color:#101418!important}
+.mc.hi,.wd.hi,.hday.hi,.throwc.hi,button.hi,tr.hi td:first-child{background:#D0352B!important;color:#fff!important;border-color:#101418!important}
+.mc.li,.wd.li,.hday.li,.throwc.li,button.li,tr.li td:first-child{background:#2E8B57!important;color:#fff!important;border-color:#101418!important}
+.mc.li *,.wd.li *,.hday.li *,.throwc.li *,button.li *,tr.li td:first-child *{color:#fff!important}
+.throwc.mo,button.mo,tr.mo td:first-child{background:#F2C230!important;color:#101418!important;border-color:#101418!important}
 .mc.hi *,.wd.hi *,.hday.hi *,.throwc.hi *{color:#fff!important}
-.hero.hi .hero-top{background:#101418!important;color:#fff!important}
-.mc.mo,.wd.mo,.hday.mo{background:#E3F3FC!important}
+.hero.hi .hero-top{background:#D0352B!important;color:#fff!important}
+.mc.mo,.wd.mo,.hday.mo{background:#F2C230!important;color:#101418!important}
 .mc.of,.wd.of,.hday.of{background:#fff!important;border:2px dashed #101418!important}
 .mc.no,.wd.no,.hday.no{background:#ECEEF1!important}
 
@@ -1575,6 +1578,8 @@ button.hi .ic{color:#9BD3F4!important}
 .pk-wu .pk-srw label{min-width:0}
 
 .penpct{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding:10px 14px;border:3px solid #101418;border-radius:12px;background:#101418;color:#fff;box-shadow:3px 3px 0 #9BD3F4}.penpct span{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#9BD3F4}.penpct b{font-family:var(--display);font-size:20px;color:#fff}
+
+.step .snum{background:#101418!important;color:#fff!important;border-color:#101418!important}
 </style>
 </head>
 <body>
@@ -4327,7 +4332,7 @@ const ROUTINE_INFO = {
 const HELP = [
   ['What do I do each day?', `<p>Open <b>Training Calendar</b>. It lists today's work in order: <b>1. Before you throw</b> (mobility, pre-throw, plyo), <b>2. Throw</b>, <b>3. After you throw</b> (rotator cuff, scap, mobility), then conditioning if it's on your card. Tap the ✓ on each routine when it's done.</p>`],
   ['How do I set my bullpen and off days?', `<p>Your coach sets your week, including bullpens, Marty’s Short Boxes, lives and off days. Message him in <b>Chat</b> if something needs to change.</p>`],
-  ['What do the colors mean?', `<ul><li><b>Black:</b> high (live, bullpen, Marty’s Short Box or a high throw day)</li><li><b>Columbia blue:</b> moderate</li><li><b>Light gray:</b> light</li><li><b>Slate gray:</b> no throw</li><li><b>White, dashed:</b> off</li></ul><p>Tap any color in the color key for more.</p>`],
+  ['What do the colors mean?', `<ul><li><b>Red:</b> high (live, bullpen, Marty’s Short Box or a high throw day)</li><li><b>Yellow:</b> moderate</li><li><b>Green:</b> light</li><li><b>Slate gray:</b> no throw</li><li><b>White, dashed:</b> off</li></ul><p>Tap any color in the color key for more.</p>`],
   ['How do I log my day?', `<p>Tap <b>Log today</b> on Home, or open the <b>Log</b> tab. Fill in how hard you threw, how many throws or pitches, how your arm feels, any soreness or pain, and a note on how you felt. It takes about 30 seconds.</p>`],
   ["I can't throw today. What do I do?", `<p>Message your coach in <b>Chat</b> and he will change your day. Don't make up a missed day by doubling up the next day.</p>`],
   ['Sore or pain: what\'s the difference?', `<p><b>Just sore</b> (tight, achy, normal after throwing) is tracked so you and your coach can see it. <b>Pain</b> means sharp, pinching or pain that won't go away. Stop throwing, tell your coach or athletic trainer, and log it as Pain so your coach sees it right away.</p>`],
@@ -4617,12 +4622,14 @@ function dayStepsCore(p,k){
     ${injStepHTML(p)}
     <div class="lrow"><span class="lbl">Today's work, in order</span><span class="hint">Tap ✓ when a routine is done · tap it for drills and videos</span>${pkOn?pkEditBtn(k):''}</div>
     ${pkOn?pkNoteHTML(p):''}
-    ${pre.length?step('pre','Before you throw','Warm-up. Pre-throw, then plyo.',pre.map(x=>routineRow(x,k,p)).join('')+(p.preThrow?sheetExtrasHTML():'')):''}
+    ${(()=>{ const pt=[p.mobility,p.mobility2,p.preThrow].filter(Boolean), isMB=/^Med Ball/.test(p.preThrow||'');
+      return (pt.length?step('pre',isMB?'Med Ball':'Pre-Throw',isMB?'Med ball work to start the day.':'Warm-up to start the day.',pt.map(x=>routineRow(x,k,p)).join('')):'')
+        +(p.plyo?step('pre','Plyo','Plyo ball drills. Finish before catch play.',routineRow(p.plyo,k,p)):''); })()}
     ${hasCD&&pkOn?step('pre pk-step','Drills from your coach','Do these before you throw. Tap a drill for the video.',pkDrillStep(p,k)):''}
-    ${step('thr',p.kind==='nothrow'?'No throw':'Throw',p.kind==='nothrow'?'Rest day for your arm.':'Your throwing for today.',throwBody+(p.rtNote?`<p class="earlynote rtnote">${esc(p.rtNote)}</p>`:''))}
+    ${step('thr',p.kind==='nothrow'?'No throw':mound?'Catch play, then '+lcLabel(label(p)):'Catch play',p.kind==='nothrow'?'Rest day for your arm.':'Your throwing for today.',throwBody+(p.rtNote?`<p class="earlynote rtnote">${esc(p.rtNote)}</p>`:''))}
     ${p.kind==='nothrow'?'':myGripsHTML()}
     ${myVidsHTML(k)}
-    ${post.length?step('post','After you throw','Arm care: rotator cuff, scap and mobility work. Do it right after you finish throwing.',post.map(x=>routineRow(x,k,p)).join('')):''}
+    ${post.length?step('post','Post-Throw','Arm care: rotator cuff, scap and mobility work. Do it right after you finish throwing.',post.map(x=>routineRow(x,k,p)).join('')):''}
     ${cond.length?step('cond','Finish','Conditioning, last thing of the day.',cond.map(x=>routineRow(x,k)).join('')):''}
   </div>`;
 }
@@ -6976,7 +6983,7 @@ document.addEventListener('click',async e=>{
 });
 </script>
 
-<p class="appver">Version: Dec 3, 2026 · 3:30 PM · team schedule through February</p>
+<p class="appver">Version: Dec 3, 2026 · 5:50 PM · day order + red/yellow/green</p>
 <script>
 // Update check: if a newer version is on the site, show a bar that loads it fresh (skips the phone's saved copy)
 (function(){
