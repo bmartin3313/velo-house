@@ -1564,10 +1564,15 @@ input[type=text],input[type=number],input[type=date],input[type=search],input[ty
 button.hi *,tr.hi td:first-child,tr.hi td:first-child *{color:#fff!important}
 button.hi .ic{color:#9BD3F4!important}
 
-.drow .dz.dz-wu{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.3fr)!important}
-.drow .dz.dz-live{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-.drow .dz.dz-wu+.dz.dz-live{margin-top:6px}
-.drow .dz.dz-wu b,.drow .dz.dz-live b{white-space:nowrap}
+.dz.dz-wu{grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.2fr)!important;margin-bottom:6px}
+.dz.dz-wu .dzc{background:#E3F3FC}.dz.dz-wu .dz-wut{display:flex;align-items:center;justify-content:center;background:#101418!important}.dz.dz-wu .dz-wut b{color:#fff;font-size:13px;text-align:center}
+.dz.dz-wu b{white-space:nowrap}
+.pk-wu{border:2px dashed var(--ink);border-radius:10px;padding:6px 8px;margin:6px 0;background:#F3FAFE}.pk-wul{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin:2px 0 4px}
+
+.pk-items li .pk-wu{grid-column:1/-1;grid-row:2;margin:0}
+.pk-items li .pk-wu+.pk-srw{grid-column:1/-1;grid-row:3}
+.pk-wu .pk-srw,.pk-wu .pk-srw.pk-srw-big{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+.pk-wu .pk-srw label{min-width:0}
 </style>
 </head>
 <body>
@@ -1798,11 +1803,11 @@ const PK_FLD=[['preThrow','Pre-throw'],['plyo','Plyo'],['post','After you throw'
 const PG={tab:'day',q:'',g:'all',f:'',vid:false,open:null,set:null,tpl:null,ed:null,asg:null,inSheet:false};
 
 // Built-in drill set every coach starts with (added once; a coach can still edit or delete it)
-const VELO_TEST_DOSE='warm-up 1×2 @ 80-90% | 1×3 · 5oz @ 100%';
+const VELO_TEST_DOSE='warm-up 1×2 @ 80-90% | 1×3 · 5oz · 100%';
 const VELO_TEST={n:'Velo Testing',items:[['figure-8-rockers','Figure 8 Rocker'],['inward-turn-janitor-walking-inward-turn','Inward Turn'],['turn-n-burns','Turn & Burn']].map(([id,n])=>({id,n,d:VELO_TEST_DOSE}))};
 function pkLib(){ const cs=coachS(); const L=cs.vhLib=cs.vhLib||{}; L.sets=L.sets||{}; L.tpls=L.tpls||{}; L.vids=L.vids||{};
-  if(!L.seedVT){ L.seedVT=2; if(!Object.values(L.sets).some(x=>x&&x.n==='Velo Testing')) L.sets['velo-testing']=JSON.parse(JSON.stringify(VELO_TEST)); }
-  else if(L.seedVT<2){ L.seedVT=2; if(L.sets['velo-testing']) L.sets['velo-testing'].items=JSON.parse(JSON.stringify(VELO_TEST.items)); }
+  if(!L.seedVT){ L.seedVT=3; if(!Object.values(L.sets).some(x=>x&&x.n==='Velo Testing')) L.sets['velo-testing']=JSON.parse(JSON.stringify(VELO_TEST)); }
+  else if(L.seedVT<3){ L.seedVT=3; if(L.sets['velo-testing']) L.sets['velo-testing'].items=JSON.parse(JSON.stringify(VELO_TEST.items)); }
   return L; }
 function pkSaveLib(){ if(!VIEW) save(); }
 const pkId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -2258,8 +2263,12 @@ function pkWKind(x,ctx){
   return g==='Plyo'?'plyoG':g==='Med ball'?'mb':g==='Arm care'?'arm':g==='Water bag'||g==='CVB'?'':'any';
 }
 // "3×12 · band" -> {s:'3', r:'12', w:'band'}; "x5 ea · Tidal Tank tube" -> {s:'', r:'5 ea', w:'Tidal Tank tube'}; anything else -> weight/notes
+const PK_WU_RE=/^\s*warm-?up\s*(\d*)\s*[×xX]\s*([^@|]*?)\s*(?:@\s*([^|]*?))?\s*\|\s*/i;
+function pkWU(dose){ const t=String(dose||''), m=PK_WU_RE.exec(t); return m?{s:m[1]||'1',r:m[2].trim(),e:(m[3]||'').trim(),main:t.slice(m[0].length)}:{s:'',r:'',e:'',main:t}; }
+const pkRpeFix=e=>{ e=String(e||'').trim().replace(/^rpe\s*/i,''); return e&&/^[\d\s.\-–]+$/.test(e)?e+'%':e; };
+function pkWUCompose(s,r,e){ s=String(s||'').trim(); r=String(r||'').trim(); e=pkRpeFix(e); if(!r&&!e) return ''; return `warm-up ${s||1}×${r||'?'}${e?` @ ${e}`:''} | `; }
 function pkParse(dose){
-  const t=pkGrams(String(dose||'').trim()); if(!t) return {s:'',r:'',w:''};
+  const t=pkGrams(pkWU(dose).main.trim()); if(!t) return {s:'',r:'',w:''};
   const m=/^(\d*)\s*[×xX]\s*([^·]+?)\s*(?:·\s*(.*))?$/.exec(t);
   if(!m) return {s:'',r:'',w:t,e:''};
   const parts=(m[3]||'').split(/\s*·\s*/).filter(Boolean);
@@ -2276,12 +2285,12 @@ function pkDose(d){
   const w=[],use=[],eff=p.e?[p.e]:[]; (p.w?p.w.split(/\s*·\s*/):[]).forEach(x=>{ if(!x) return; if(/%/.test(x)) eff.push(x); else if(/\d\s*(g|lbs?|kg|oz)\b/i.test(x)) w.push(x); else use.push(x); });
   return {s:p.s||'1', r:p.r.replace(/\bea\b\.?/i,'each side'), w:w.join(' · ').replace(/\//g,'/\u200b'), use:use.join(' · '), eff:eff.join(' · ')};
 }
-// Testing doses: "warm-up 1×2 @ 80-90% | 1×3 · 5oz @ 100%"
-const PK_TEST_RE=/^\s*warm-?up\s*(\d+)\s*[×xX]\s*(\d+)\s*@\s*([^|]+?)\s*\|\s*(\d+)\s*[×xX]\s*(\d+)\s*(?:·\s*([^@]+?))?\s*@\s*(.+?)\s*$/;
 function pkDoseHTML(d){
-  const tm=PK_TEST_RE.exec(String(d||''));
-  if(tm){ const c=(l,v)=>v?`<span class="dzc"><i>${l}</i><b>${esc(v)}</b></span>`:'';
-    return `<div class="dz dz-wu">${c('Warm-up set',tm[1])}${c('Reps',tm[2])}${c('RPE',tm[3])}</div><div class="dz dz-live">${c('Sets',tm[4])}${c('Reps',tm[5])}${c('Weight',tm[6]&&tm[6].trim())}${c('RPE',tm[7])}</div>`; }
+  const u=pkWU(d), c0=(l,v)=>v?`<span class="dzc"><i>${l}</i><b>${esc(v)}</b></span>`:'';
+  const wu=(u.r||u.e)?`<div class="dz dz-wu"><span class="dzc dz-wut"><b>Warm up</b></span>${c0('Set',u.s)}${c0('Rep',u.r==='?'?'':u.r)}${c0('RPE',u.e)}</div>`:'';
+  return wu+pkDoseMain(u.main);
+}
+function pkDoseMain(d){
   const x=pkDose(d); if(!x) return '';
   if(x.note) return `<div class="dz"><span class="dzc dzn"><i>Do</i><b>${esc(x.note)}</b></span></div>`;
   const c=(l,v,cls)=>v?`<span class="dzc ${cls||''}"><i>${l}</i><b>${esc(v)}</b></span>`:'';
@@ -2292,12 +2301,13 @@ function pkCompose(s,r,w,e){ s=String(s||'').trim(); r=String(r||'').trim(); w=S
   const sr=s&&r?`${s}×${r}`:r?`x${r}`:s?`${s} sets`:''; return [sr,w,e].filter(Boolean).join(' · '); }
 const PK_RPE=['50-60%','60-70%','70-80%','80-90%','90-100%'];
 function pkRpeOn(x,ctx){ const k=pkWKind(x,ctx); return k==='plyo'||k==='plyoG'||!!(x&&x._e); }
-function pkFields(x){ if(x._s===undefined){ const p=pkParse(x.d); x._s=p.s; x._r=p.r; x._w=p.w; x._e=p.e; } return x; }
+function pkFields(x){ if(x._s===undefined){ const p=pkParse(x.d), u=pkWU(x.d); x._s=p.s; x._r=p.r; x._w=p.w; x._e=p.e; x._ws=u.r||u.e?u.s:''; x._wr=u.r==='?'?'':u.r; x._we=u.e; } return x; }
 const pkClean=x=>Object.fromEntries(Object.entries(x).filter(([k])=>!k.startsWith('_')));
 function pkItemsHTML(items,ctx){
   if(!items.length) return '<p class="hint">No drills yet. Tap "Add a drill" below.</p>';
   return `<ol class="pk-items">${items.map((x,i)=>{ const d=DL_BY[x.id]; pkFields(x); const wk=pkWKind(x,ctx);
     return `<li><div class="pk-in"><b>${esc(x.n||(d&&d.n)||x.id)}</b><small>${esc([d?d.g:'',d&&d.f?d.f:'',(x.v||(d&&pkVid(d)))?'▶ video':'',(!d&&!x.v)?'no video':''].filter(Boolean).join(' · '))}</small></div>
+    <div class="pk-wu"><span class="pk-wul">Warm up</span><div class="pk-srw"><label><span>Set</span><input type="text" inputmode="numeric" data-pkdose="${ctx}:${i}:ws" value="${esc(x._ws)}" placeholder="1"></label><label><span>Rep</span><input type="text" data-pkdose="${ctx}:${i}:wr" value="${esc(x._wr)}" placeholder="2"></label><label class="pk-rpe"><span>RPE</span><input type="text" data-pkdose="${ctx}:${i}:we" value="${esc(x._we)}" placeholder="80-90%" list="pkW-rpe"></label></div></div>
     <div class="pk-srw ${pkRpeOn(x,ctx)?'pk-srw4':''}"><label><span>Sets</span><input type="text" inputmode="numeric" data-pkdose="${ctx}:${i}:s" value="${esc(x._s)}" placeholder="3"></label>
       <label><span>Reps</span><input type="text" data-pkdose="${ctx}:${i}:r" value="${esc(x._r)}" placeholder="10 or 5 ea"></label>
       <label class="pk-w"><span>${wk?'Weight':'Notes'}</span><input type="text" data-pkdose="${ctx}:${i}:w" value="${esc(x._w)}" ${wk?`list="pkW-${wk}" placeholder="Pick or type"`:'placeholder="e.g. low fill, light band"'}></label>${pkRpeOn(x,ctx)?`<label class="pk-rpe"><span>RPE</span><input type="text" data-pkdose="${ctx}:${i}:e" value="${esc(x._e)}" placeholder="70%" list="pkW-rpe"></label>`:''}</div>
@@ -2313,6 +2323,8 @@ function pkAddInner(ctx){
   if(!A.open) return `<button type="button" class="btn ghost" data-pkaopen="${ctx}">+ Add a drill</button>`;
   if(A.sel){ const d=DL_BY[A.sel]||{n:A.sel,g:''}, wk=pkWKind({id:d.id},ctx), rpe=wk==='plyo'||wk==='plyoG'||!!A.e;
     return `<div class="pk-pick2"><div class="lrow"><div><b>${esc(d.n)}</b><small class="hint" style="display:block">${esc([d.g,d.f,d.d?'Library dose: '+d.d:''].filter(Boolean).join(' · '))}</small></div><button type="button" class="btn ghost sm" data-pkaback="${ctx}">Back to list</button></div>
+      <div class="pk-wu"><span class="pk-wul">Warm up (optional)</span><div class="pk-srw pk-srw-big"><label><span>Set</span><input type="text" inputmode="numeric" data-pkaf="${ctx}:ws" value="${esc(A.ws||'')}" placeholder="1"></label><label><span>Rep</span><input type="text" data-pkaf="${ctx}:wr" value="${esc(A.wr||'')}" placeholder="2"></label><label class="pk-rpe"><span>RPE</span><input type="text" data-pkaf="${ctx}:we" value="${esc(A.we||'')}" placeholder="80-90%" list="pkW-rpe"></label></div></div>
+      <span class="pk-wul">Working sets</span>
       <div class="pk-srw pk-srw-big ${rpe?'pk-srw4':''}"><label><span>Sets</span><input type="text" inputmode="numeric" data-pkaf="${ctx}:s" value="${esc(A.s)}" placeholder="3"></label>
         <label><span>Reps</span><input type="text" data-pkaf="${ctx}:r" value="${esc(A.r)}" placeholder="10 or 5 ea"></label>
         <label class="pk-w"><span>${wk?'Weight':'Notes'}</span><input type="text" data-pkaf="${ctx}:w" value="${esc(A.w)}" ${wk?`list="pkW-${wk}" placeholder="Pick or type"`:'placeholder="e.g. low fill, light band"'}></label>${rpe?`<label class="pk-rpe"><span>RPE</span><input type="text" data-pkaf="${ctx}:e" value="${esc(A.e||'')}" placeholder="70%" list="pkW-rpe"></label>`:''}</div>
@@ -2337,9 +2349,9 @@ function pkGuess(t){ t=String(t||''); const m=/(\d+)(?:\s*-\s*\d+)?\s*[x×]\s*(\
   const e=/\d+(?:\s*-\s*\d+)?\s*%/.exec(t); return {s:m?m[1]:'',r:m?m[2]:'',w:w?w[0].replace(/\blb\b/i,'lbs'):'',e:e?e[0].replace(/\s/g,''):''}; }
 function pkAddPicked(ctx){
   const A=pkA(ctx), L=pkItems(ctx), d=DL_BY[A.sel]; if(!L||!d) return;
-  const dose=pkCompose(A.s,A.r,A.w,A.e), x=ctx==='ed'?{...pkSnap({id:d.id}),d:dose}:ctx==='rt'?{id:d.id,n:d.n,d:dose,v:pkVid(d)}:{id:d.id,d:dose};
+  const dose=pkWUCompose(A.ws,A.wr,A.we)+pkCompose(A.s,A.r,A.w,A.e), x=ctx==='ed'?{...pkSnap({id:d.id}),d:dose}:ctx==='rt'?{id:d.id,n:d.n,d:dose,v:pkVid(d)}:{id:d.id,d:dose};
   L.push(x); if(ctx==='ed'&&!PG.ed.dr.setName) PG.ed.dr.setName='Your drills';
-  PG.add[ctx]={...A,sel:null,s:'',r:'',w:'',e:''}; pkRefresh(); toast(`${d.n} added.`);
+  PG.add[ctx]={...A,sel:null,s:'',r:'',w:'',e:'',ws:'',wr:'',we:''}; pkRefresh(); toast(`${d.n} added.`);
 }
 document.addEventListener('click',e=>{
   const t=e.target; let b;
@@ -2356,7 +2368,7 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.pkaq){ const ctx=t.dataset.pkaq; pkA(ctx).q=t.value; const box=document.querySelector(`[data-pkares="${ctx}"]`); if(box) box.innerHTML=pkAresHTML(ctx); return; }
   if(t.dataset.pkaf){ const [ctx,f]=t.dataset.pkaf.split(':'); pkA(ctx)[f]=t.value; return; }
-  if(t.dataset.pkdose&&t.dataset.pkdose.split(':').length===3){ const [ctx,i,f]=t.dataset.pkdose.split(':'), L=pkItems(ctx), x=L&&L[+i]; if(!x) return; pkFields(x); x['_'+f]=t.value; x.d=pkCompose(x._s,x._r,x._w,x._e); e.stopImmediatePropagation(); return; }
+  if(t.dataset.pkdose&&t.dataset.pkdose.split(':').length===3){ const [ctx,i,f]=t.dataset.pkdose.split(':'), L=pkItems(ctx), x=L&&L[+i]; if(!x) return; pkFields(x); x['_'+f]=t.value; x.d=pkWUCompose(x._ws,x._wr,x._we)+pkCompose(x._s,x._r,x._w,x._e); e.stopImmediatePropagation(); return; }
 },true);
 document.addEventListener('change',e=>{ const t=e.target; if(t.dataset.pkaflt){ pkA(t.dataset.pkaflt).f=t.value; pkAddBox(t.dataset.pkaflt); e.stopImmediatePropagation(); } },true);
 
@@ -6952,7 +6964,7 @@ document.addEventListener('click',async e=>{
 });
 </script>
 
-<p class="appver">Version: Dec 3, 2026 · 2:10 PM · auto update</p>
+<p class="appver">Version: Dec 3, 2026 · 2:25 PM · warm-up sets on any drill</p>
 <script>
 // Update check: if a newer version is on the site, show a bar that loads it fresh (skips the phone's saved copy)
 (function(){
