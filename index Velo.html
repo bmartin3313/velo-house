@@ -4622,9 +4622,7 @@ function dayStepsCore(p,k){
     ${injStepHTML(p)}
     <div class="lrow"><span class="lbl">Today's work, in order</span><span class="hint">Tap ✓ when a routine is done · tap it for drills and videos</span>${pkOn?pkEditBtn(k):''}</div>
     ${pkOn?pkNoteHTML(p):''}
-    ${(()=>{ const pt=[p.mobility,p.mobility2,p.preThrow].filter(Boolean), isMB=/^Med Ball/.test(p.preThrow||'');
-      return (pt.length?step('pre',isMB?'Med Ball':'Pre-Throw',isMB?'Med ball work to start the day.':'Warm-up to start the day.',pt.map(x=>routineRow(x,k,p)).join('')):'')
-        +(p.plyo?step('pre','Plyo','Plyo ball drills. Finish before catch play.',routineRow(p.plyo,k,p)):''); })()}
+    ${pre.length?step('pre','Before you throw',`${/^Med Ball/.test(p.preThrow||'')?'Med ball':'Pre-throw'}, then plyo.`,pre.map(x=>routineRow(x,k,p)).join('')):''}
     ${hasCD&&pkOn?step('pre pk-step','Drills from your coach','Do these before you throw. Tap a drill for the video.',pkDrillStep(p,k)):''}
     ${step('thr',p.kind==='nothrow'?'No throw':mound?'Catch play, then '+lcLabel(label(p)):'Catch play',p.kind==='nothrow'?'Rest day for your arm.':'Your throwing for today.',throwBody+(p.rtNote?`<p class="earlynote rtnote">${esc(p.rtNote)}</p>`:''))}
     ${p.kind==='nothrow'?'':myGripsHTML()}
@@ -6983,7 +6981,7 @@ document.addEventListener('click',async e=>{
 });
 </script>
 
-<p class="appver">Version: Dec 3, 2026 · 5:50 PM · day order + red/yellow/green</p>
+<p class="appver">Version: Dec 3, 2026 · 5:55 PM · before you throw: pre-throw/med ball, then plyo</p>
 <script>
 // Update check: if a newer version is on the site, show a bar that loads it fresh (skips the phone's saved copy)
 (function(){
