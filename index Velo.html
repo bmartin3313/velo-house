@@ -1691,7 +1691,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #9BD3F4!important;outl
         <div class="lstep" data-step="much"><h3><span class="snum">2</span>How much?</h3>
           <div class="lgrid">
             <div class="field" id="pitchField"><label for="fPitches">Pitches</label><div class="stepper"><button type="button" data-step="fPitches:-5">−5</button><input type="number" id="fPitches" min="0" max="150" inputmode="numeric" placeholder="0"><button type="button" data-step="fPitches:5">+5</button></div><div class="qchips"><button type="button" data-q="fPitches:15">15</button><button type="button" data-q="fPitches:20">20</button><button type="button" data-q="fPitches:25">25</button><button type="button" data-q="fPitches:30">30</button><button type="button" data-q="fPitches:40">40</button></div></div>
-            <div class="field"><label for="fThrows">Total throws</label><div class="stepper"><button type="button" data-step="fThrows:-5">−5</button><input type="number" id="fThrows" min="0" max="400" inputmode="numeric" placeholder="0"><button type="button" data-step="fThrows:5">+5</button></div><div class="qchips"><button type="button" data-q="fThrows:25">25</button><button type="button" data-q="fThrows:35">35</button><button type="button" data-q="fThrows:45">45</button><button type="button" data-q="fThrows:60">60</button><button type="button" data-q="fThrows:75">75</button><button type="button" data-q="fThrows:100">100</button></div><span class="target" id="tThrows"></span></div>
+            <div class="field"><label for="fThrows">Total throws <small style="text-transform:none;letter-spacing:0">(catch play + plyo)</small></label><div class="stepper"><button type="button" data-step="fThrows:-5">−5</button><input type="number" id="fThrows" min="0" max="400" inputmode="numeric" placeholder="0"><button type="button" data-step="fThrows:5">+5</button></div><div class="qchips"><button type="button" data-q="fThrows:25">25</button><button type="button" data-q="fThrows:35">35</button><button type="button" data-q="fThrows:45">45</button><button type="button" data-q="fThrows:60">60</button><button type="button" data-q="fThrows:75">75</button><button type="button" data-q="fThrows:100">100</button></div><span class="target" id="tThrows"></span></div>
             <div class="field"><label for="fDist">Max distance (ft)</label><div class="stepper"><button type="button" data-step="fDist:-10">−10</button><input type="number" id="fDist" min="0" max="400" step="5" inputmode="numeric" placeholder="0"><button type="button" data-step="fDist:10">+10</button></div><div class="qchips"><button type="button" data-q="fDist:60">60'</button><button type="button" data-q="fDist:90">90'</button><button type="button" data-q="fDist:120">120'</button><button type="button" data-q="fDist:150">150'</button><button type="button" data-q="fDist:180">180'</button><button type="button" data-q="fDist:250">250'</button></div><span class="target" id="tDist"></span></div>
             <div class="field"><div class="lrow"><label for="fRpe">Effort (RPE %)</label><button type="button" class="whatbtn" id="rpeHelp" style="font-size:12.5px">What's RPE?</button></div><input type="number" id="fRpe" min="0" max="100" step="5" inputmode="numeric" placeholder="How hard it felt"><div class="qchips"><button type="button" data-q="fRpe:50">50%</button><button type="button" data-q="fRpe:60">60%</button><button type="button" data-q="fRpe:70">70%</button><button type="button" data-q="fRpe:80">80%</button><button type="button" data-q="fRpe:90">90%</button><button type="button" data-q="fRpe:100">100%</button></div></div>
           </div>
@@ -1734,7 +1734,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #9BD3F4!important;outl
     <section class="panel">
       <div class="toolbar">
         <div><h2 class="h2">Coach's View</h2><p class="hint" style="margin-top:4px" id="cvSub"></p></div>
-        <div class="row"><div class="seg3 cvnav" id="cvNav" aria-label="Coach views"><button type="button" data-v="today">Today</button><button type="button" data-v="pitchers">Pitchers</button><button type="button" data-v="week">Week</button><button type="button" data-v="plans">Plans</button><button type="button" data-v="accounts">Accounts</button><button type="button" data-v="grips">Grips</button></div>
+        <div class="row"><div class="seg3 cvnav" id="cvNav" aria-label="Coach views"><button type="button" data-v="today">Today</button><button type="button" data-v="pitchers">Pitchers</button><button type="button" data-v="week">Week</button><button type="button" data-v="plans">Plans</button><button type="button" data-v="workload">Workload</button><button type="button" data-v="accounts">Accounts</button><button type="button" data-v="grips">Grips</button></div>
           <button class="btn ghost sm" type="button" id="cvClearEx">Remove examples</button></div>
       </div>
     </section>
@@ -4552,6 +4552,7 @@ function renderHome(){
   const twoTap=(id,msg,fn)=>{ const b=document.getElementById(id); if(!b) return; b.onclick=()=>{ if(b.dataset.arm){ fn(); return; } b.dataset.arm='1'; b.textContent=msg; b.classList.add('arm'); setTimeout(()=>{ if(document.body.contains(b)&&b.dataset.arm){ renderHome(); } },4000); }; };
   twoTap('hResetWk','Tap again to reset this week',()=>{ const wk=ymd(addDays(weekStart(todayD),7*hWeekOff)), W=myWeeks(), OV=myOv(); delete W[wKey(S,wk)]; for(let i=0;i<7;i++) delete OV[ymd(addDays(parse(wk),i))]; { const gs=VIEWING()?(S.coach&&S.coach.gen):S.gen; if(gs) delete gs[wk]; } commit(); clearCache(); render(); renderHome(); toast('This week is back to the base schedule'); });
   wireGen();
+  if(!coach||VIEWING()){ if(typeof vhHomeInsert==='function') vhHomeInsert(el); }
   twoTap('hResetAll','Tap again to reset everything',()=>{ if(VIEWING()){ S.coach={...(S.coach||{}),weeks:{},overrides:{},gen:{}}; } else { S.weeks={}; S.overrides={}; S.gen={}; delete S.penDay; delete S.offDow; } commit(); clearCache(); render(); renderHome(); toast('Your whole schedule is back to the base schedule'); });
   if(wp) wp.onclick=()=>{ hWeekOff--; renderHome(); }; if(wn) wn.onclick=()=>{ hWeekOff++; renderHome(); }; if(w0) w0.onclick=()=>{ hWeekOff=0; renderHome(); };
 }
@@ -4603,7 +4604,7 @@ function dayStepsCore(p,k){
     ${pkOn?pkNoteHTML(p):''}
     ${pre.length?step('pre','Before you throw',`${/^Med Ball/.test(p.preThrow||'')?'Med ball':'Pre-throw'}, then plyo.`,pre.map(x=>routineRow(x,k,p)).join('')):''}
     ${hasCD&&pkOn&&!isVT?step('pre pk-step','Drills from your coach','Do these before you throw. Tap a drill for the video.',pkDrillStep(p,k)):''}
-    ${step('thr',p.kind==='nothrow'?'No throw':mound?'Catch play, then '+lcLabel(label(p)):isVT?'Catch play, then velo testing':'Catch play',p.kind==='nothrow'?'Rest day for your arm.':isVT?'Catch play first, then your velo testing throws.':'Your throwing for today.',throwBody+(isVT&&pkOn?pkDrillStep(p,k):'')+(p.rtNote?`<p class="earlynote rtnote">${esc(p.rtNote)}</p>`:''))}
+    ${step('thr',p.kind==='nothrow'?'No throw':mound?'Catch play, then '+lcLabel(label(p)):isVT?'Catch play, then velo testing':'Catch play',p.kind==='nothrow'?'Rest day for your arm.':isVT?'Catch play first, then your velo testing throws.':'Your throwing for today.',throwBody+(typeof vhThrowTargets==='function'?vhThrowTargets(p):'')+(isVT&&pkOn?pkDrillStep(p,k):'')+(p.rtNote?`<p class="earlynote rtnote">${esc(p.rtNote)}</p>`:''))}
     ${p.kind==='nothrow'?'':myGripsHTML()}
     ${myVidsHTML(k)}
     ${post.length?step('post','Post-Throw','Arm care: rotator cuff, scap and mobility work. Do it right after you finish throwing.',post.map(x=>routineRow(x,k,p)).join('')):''}
@@ -6180,7 +6181,7 @@ function renderCoach(){
   if(cvTab==='accounts'){ renderAccounts(); return; }
   if(!list.length){ body.innerHTML='<section class="panel"><p class="hint">No pitchers yet. They show up here once they create an account and sign in.</p></section>'; return; }
   syncPlans();
-  (({today:renderToday,pitchers:renderPitchers,week:renderWeekBoard,plans:renderPlans,grips:renderGrips})[cvTab]||renderToday)(); try{ vidCoachPanel(); }catch(e){}
+  (({today:renderToday,pitchers:renderPitchers,week:renderWeekBoard,plans:renderPlans,grips:renderGrips,workload:()=>renderWorkload()})[cvTab]||renderToday)(); try{ vidCoachPanel(); }catch(e){}
 }
 window.renderCoachView=renderCoach;
 document.getElementById('cvNav').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; cvTab=b.dataset.v; try{ localStorage.setItem('vhCvTab',cvTab); }catch(err){} document.getElementById('cvMenu').hidden=true; renderCoach(); });
@@ -6960,7 +6961,7 @@ document.addEventListener('click',async e=>{
 });
 </script>
 
-<p class="appver">Version: Dec 3, 2026 · 7:30 PM · Neon Clean design</p>
+<p class="appver">Version: Dec 3, 2026 · 8:00 PM · velo ranges + coach A:C</p>
 <script>
 // Update check: if a newer version is on the site, show a bar that loads it fresh (skips the phone's saved copy)
 (function(){
@@ -6983,5 +6984,105 @@ document.addEventListener('click',async e=>{
 })();
 </script>
 <style>.vh-update{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9999;padding:14px 16px;border-radius:14px;border:0;background:#9BD3F4;color:#0A0D12;font:800 15px var(--display);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 0 24px rgba(155,211,244,.5);cursor:pointer}</style>
+<script>
+/* ===================== Workload: A:C ratio (coaches only) + velo ranges (everyone) =====================
+   Load = throws × RPE (as a fraction). Counts catch play, plyo throws, bullpen/mound pitches and coach drill sets (velo testing).
+   Med ball / pre-throw do not count. A:C = 7-day average ÷ 28-day average (rolling). */
+const VH_ACT={15:35,20:40,25:45,30:50,35:55,40:60,45:65,50:70,55:75,60:80,65:84,70:86,75:88,80:90,85:92,90:94,95:96,100:99};
+function vhAct(pct){ pct=Math.max(15,Math.min(100,+pct||0)); const k=Object.keys(VH_ACT).map(Number); let lo=15,hi=100;
+  for(const x of k){ if(x<=pct) lo=x; if(x>=pct){ hi=x; break; } } if(lo===hi) return VH_ACT[lo]/100;
+  return (VH_ACT[lo]+(VH_ACT[hi]-VH_ACT[lo])*(pct-lo)/(hi-lo))/100; }
+function vhPeak(st){ st=st||S; const ss=st&&st.tm&&st.tm.sessions; if(ss){ const ds=Object.keys(ss).sort().reverse();
+    for(const d of ds){ const fb=ss[d]&&ss[d].pitches&&ss[d].pitches.FB; if(fb&&(fb.mx||fb.v)) return +(fb.mx||fb.v); } }
+  const v=parseFloat(st&&st.velo); return v>0?v:null; }
+function vhPctRange(t){ const m=String(t||'').match(/(\d+)\s*(?:[-–]\s*(\d+))?\s*%/); if(!m) return null; return [+m[1],+(m[2]||m[1])]; }
+function vhVelo(rpeText,peak){ const r=vhPctRange(rpeText); if(!r||!peak) return ''; const top=v=>Math.floor(peak*vhAct(v));
+  const lo=top(r[0])-2, hi=top(r[1]); return `${lo}–${hi}${r[1]>=100?'+':''}`; }
+// ---- loads ----
+const VH_CP={high:[75,.925],mod:[60,.775],light:[35,.60]};
+function vhMid(t,def){ const r=vhPctRange(t); return r?(r[0]+r[1])/200:def; }
+function vhRowLoad(d){ if(typeof pkParse!=='function') return 0; let L=0; const u=typeof pkWU==='function'?pkWU(d):{r:'',main:d};
+  if(u.r&&u.r!=='?'){ L+=(+u.s||1)*(parseInt(u.r)||0)*vhMid(u.e,.7); }
+  const x=pkParse(u.main), sets=parseInt(x.s)||1, reps=parseInt(x.r)||0; if(!reps) return L;
+  const ea=/\bea|each/i.test(x.r||''), balls=Math.max(1,String(x.w||'').split('/').filter(z=>z.trim()).length);
+  return L+sets*reps*(ea?Math.max(balls,1):1)*vhMid(x.e,.7); }
+function vhProgLoad(a,k){ const p=planFor(a,k); if(!p||p.kind==='off'||p.rtt||p.nt) return 0; let L=0;
+  if(p.kind!=='nothrow'){ const c=VH_CP[p.intensity]; if(c) L+=c[0]*c[1]; }
+  if(p.plyo&&typeof pkRowsFor==='function'){ try{ pkRowsFor(a,p.plyo).forEach(r=>{ L+=vhRowLoad(r.d); }); }catch(e){} }
+  (p.cdrills||[]).forEach(dr=>{ L+=vhRowLoad(dr.d); });
+  if(['pen','live','sb'].includes(p.kind)){ const n=(typeof pitchesOf==='function'&&pitchesOf(p))||25; L+=n*((p.penPct||100)/100); }
+  return L; }
+const VH_LI={high:.925,mod:.775,light:.60,hi:.925,mo:.775,li:.60};
+function vhLogLoad(x){ if(!x) return 0; const r=parseFloat(x.r); const f=r>0?r/100:(VH_LI[x.i]||.7);
+  return ((parseFloat(x.t)||0)+(parseFloat(x.p)||0))*f; }
+function vhAC(a,end,fn){ let s7=0,s28=0; for(let i=0;i<28;i++){ const k=ymd(addDays(parse(end),-i)), v=fn(k); s28+=v; if(i<7) s7+=v; }
+  const ch=s28/28, ac=s7/7; return {ratio:ch>0?ac/ch:null, wk:Math.round(s7), chWk:Math.round(s28/4)}; }
+function vhACFor(a,end){ end=end||TODAY; const logs=a.logs||{};
+  const prog=vhAC(a,end,k=>vhProgLoad(a,k)), lg=vhAC(a,end,k=>vhLogLoad(logs[k]&&(logs[k].v!==undefined?logs[k].v:logs[k])));
+  let planned=0,logged=0; for(let i=0;i<14;i++){ const k=ymd(addDays(parse(end),-i)), p=planFor(a,k); if(p&&p.kind!=='off'){ planned++; if(logs[k]) logged++; } }
+  return {prog,lg,planned,logged}; }
+function vhZone(v){ if(v==null) return ['#5F6C7C','Not enough data'];
+  if(v<0.7) return ['#FF4757','Too low']; if(v<0.8) return ['#FFC93C','Low']; if(v<=1.2) return ['#22C17A','Sweet spot'];
+  if(v<=1.35) return ['#FFC93C','Climbing']; if(v<1.5) return ['#FF9F43','High']; return ['#FF4757','Spike']; }
+function vhRing(v,big){ const [c,w]=vhZone(v), sz=big?96:0;
+  if(!big) return `<span class="acchip" style="border-color:${c};box-shadow:0 0 10px ${c}66">${v==null?'—':v.toFixed(2)}</span>`;
+  return `<div class="acring" style="border-color:${c};box-shadow:0 0 18px ${c}88, inset 0 0 12px ${c}33"><b>${v==null?'—':v.toFixed(2)}</b></div><div class="acword" style="color:${c}">${w}</div>`; }
+function vhScale(){ return `<div class="acscale">${[['#FF4757','<0.70'],['#FFC93C','0.70–0.79'],['#22C17A','0.80–1.20'],['#FFC93C','1.21–1.35'],['#FF9F43','1.36–1.49'],['#FF4757','1.50+']].map(([c,t])=>`<div><i style="background:${c}"></i><span>${t}</span></div>`).join('')}</div>`; }
+function vhTrend(a){ const pts=[]; for(let w=5;w>=0;w--){ const e=ymd(addDays(todayD,-7*w)); const r=vhACFor(a,e); pts.push([r.prog.ratio,r.lg.ratio]); }
+  const Y=v=>v==null?null:(130-Math.max(0,Math.min(2,v))*60).toFixed(1), X=i=>(i*66).toFixed(1);
+  const line=(j,c)=>{ const p=pts.map((q,i)=>q[j]==null?null:`${X(i)},${Y(q[j])}`).filter(Boolean).join(' '); return p?`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${p}"/>`:''; };
+  return `<svg viewBox="0 0 330 140" width="100%" class="actrend"><rect x="0" y="${Y(1.2)}" width="330" height="${(0.4*60).toFixed(1)}" fill="#22C17A" fill-opacity=".12"/>
+    <line x1="0" x2="330" y1="${Y(1)}" y2="${Y(1)}" stroke="#3A4A60" stroke-dasharray="3 4"/>${line(0,'#9BD3F4')}${line(1,'#FF9F43')}
+    <text x="4" y="${+Y(1.2)-4}" font-size="9" fill="#5BDDA2">1.20</text><text x="4" y="${+Y(0.8)+11}" font-size="9" fill="#5BDDA2">0.80</text></svg>
+    <div class="aclegend"><span><i style="background:#9BD3F4"></i>Program</span><span><i style="background:#FF9F43"></i>Logs</span><span>Weekly · green band 0.80–1.20</span></div>`; }
+function vhACCard(a){ const r=vhACFor(a), L=r.lg.ratio;
+  const box=(t,sub,x,extra)=>`<div class="acbox"><div class="act">${t}</div><div class="acs">${sub}</div>${vhRing(x.ratio,true)}<div class="acs">7-day ${x.wk} · 28-day avg ${x.chWk}</div>${extra||''}</div>`;
+  let note=''; if(L!=null&&(L<0.8||L>1.2)){ const pct=Math.round((L-1)*100);
+    note=`<p class="acnote" style="border-color:${vhZone(L)[0]}">${L>1.2?`His logs show about ${pct}% more work this week than he's built up for.`:r.logged<r.planned*0.6?`Low number, and he logged only ${r.logged} of ${r.planned} program days. Could be missing logs.`:`He's doing about ${-pct}% less than he's built up for.`}</p>`; }
+  return `<section class="panel stack accard" style="gap:10px"><div class="lrow"><h2 class="h2" style="font-size:18px">Arm workload (A:C)</h2><span class="pill">Coaches only</span></div>
+    <div class="acrow">${box('Program','If he follows the program',r.prog)}${box('His logs','What he actually did',r.lg,`<div class="acs">Logged ${r.logged} of ${r.planned} program days (2 wks)</div>`)}</div>
+    ${vhScale()}${note}<span class="lbl">Last 6 weeks</span>${vhTrend(a)}
+    <details class="achow"><summary>How it's figured</summary><p class="hint">Counts catch play, plyo throws, bullpen pitches and velo testing. Med ball and pre-throw don't count. Load = throws × RPE (a 70% throw counts as 70%). A:C = 7-day average ÷ 28-day average. Program uses the middle of each day's range (High 75 throws at 85–100%, Moderate 60 at 70–85%, Light 35 at 50–70%), plus plyo sets × reps and bullpens (25 pitches if no count is set).</p></details></section>`; }
+function vhVeloCard(st){ const pk=vhPeak(st); if(!pk) return '';
+  const cells=[50,60,70,80,90,100].map(r=>`<div class="vrc"><span>${r}% RPE</span><b>${vhVelo(r+'%',pk)}</b><small>mph · ${Math.round(vhAct(r)*100)}% real</small></div>`).join('');
+  return `<section class="panel stack" style="gap:8px"><div class="lrow"><h2 class="h2" style="font-size:18px">Your velo ranges</h2><span class="hint">Peak bullpen ${pk.toFixed(1)} mph</span></div><p class="hint" style="margin:0">What each RPE really looks like on the gun for you. Updates with every Trackman file.</p><div class="vrgrid">${cells}</div></section>`; }
+function vhThrowTargets(p){ if(!p||p.kind==='nothrow'||p.kind==='off') return ''; const pk=vhPeak(S); if(!pk) return '';
+  const rx=RX[p.intensity]; if(!rx||!rx.rpe) return '';
+  let h=`<div class="vtt"><div><span>Catch play RPE</span><b>${esc(rx.rpe)}</b></div><div><span>Your velo</span><b>${vhVelo(rx.rpe,pk)} mph</b></div></div>`;
+  if(p.penPct) h+=`<div class="vtt"><div><span>Bullpen RPE</span><b>${p.penPct}%</b></div><div><span>Your velo</span><b>${vhVelo(p.penPct+'%',pk)} mph</b></div></div>`;
+  return h; }
+function vhHomeInsert(el){ try{
+  const vc=vhVeloCard(S), ac=(VIEWING()&&isCoachUser()&&window.VIEW_AS&&C.athletes[window.VIEW_AS])?vhACCard(C.athletes[window.VIEW_AS]):'';
+  if(!vc&&!ac) return; const anchor=el.querySelector('.htoday')||el.querySelector('section');
+  if(anchor) anchor.insertAdjacentHTML('afterend',ac+vc); else el.insertAdjacentHTML('beforeend',ac+vc); }catch(e){ console.warn(e); } }
+function renderWorkload(){ const body=document.getElementById('cvBody'); if(!body) return;
+  const rows=staff().map(({id,a})=>({id,a,r:vhACFor(a)})).sort((x,y)=>Math.abs((y.r.lg.ratio??1)-1)-Math.abs((x.r.lg.ratio??1)-1));
+  const flags=rows.filter(x=>{ const v=x.r.lg.ratio; return v!=null&&(v<0.8||v>1.2); });
+  body.innerHTML=`<section class="panel stack" style="gap:8px"><div class="lrow"><h2 class="h2" style="font-size:18px">Staff workload (A:C)</h2><span class="pill">Coaches only</span></div>
+   <p class="hint" style="margin:0">7-day average ÷ 28-day average. Program = if he followed the program exactly. Logs = what he logged. Tap a pitcher to open his view.</p>
+   <div class="actbl"><div class="acth"><span>Pitcher</span><span>Program</span><span>Logs</span><span>Logged</span></div>
+   ${rows.map(({id,a,r})=>`<button type="button" class="actr" data-viewas="${esc(id)}"><b>${esc(a.name||'Pitcher')}</b><span>${vhRing(r.prog.ratio)}</span><span>${vhRing(r.lg.ratio)}</span><small>${r.logged}/${r.planned}</small></button>`).join('')}</div>${vhScale()}</section>
+   ${flags.length?`<section class="panel stack" style="gap:6px"><h2 class="h2" style="font-size:16px">Needs a look</h2>${flags.map(({a,r})=>{ const v=r.lg.ratio; return `<p style="margin:0">• <b>${esc(a.name)}</b> at ${v.toFixed(2)} from his logs: ${v>1.2?'more than he\'s built up for.':r.logged<r.planned*0.6?`only ${r.logged} of ${r.planned} days logged, or he\'s skipping throws.`:'well under what he\'s built up for.'}</p>`; }).join('')}</section>`:''}`;
+}
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.actr[data-viewas]'); if(!b) return; try{ if(typeof viewAs==='function') viewAs(b.dataset.viewas); else { const sel=document.getElementById('cbPlayer'); if(sel){ sel.value=b.dataset.viewas; sel.dispatchEvent(new Event('change')); } } }catch(err){} });
+</script>
+<style>
+.acrow{display:flex;gap:8px}.acbox{flex:1;min-width:0;border:1px solid #243041;border-radius:14px;background:#0F141C;padding:12px 8px;text-align:center}
+.act{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#9BD3F4}.acs{font-size:11.5px;color:#8C99A8;margin-top:3px}
+.acring{width:96px;height:96px;border-radius:50%;border:4px solid;display:grid;place-items:center;margin:10px auto 6px}.acring b{font-family:var(--display);font-weight:800;font-size:32px;color:#F4F7FA}
+.acword{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.acchip{display:inline-grid;place-items:center;min-width:52px;height:32px;padding:0 6px;border-radius:999px;border:2px solid;font-family:var(--display);font-weight:800;color:#F4F7FA}
+.acscale{display:flex;border-radius:6px;overflow:hidden}.acscale div{flex:1;text-align:center}.acscale i{display:block;height:8px}.acscale span{display:block;font-size:9.5px;color:#8C99A8;margin-top:4px}
+.acnote{margin:0;font-size:13.5px;border-left:3px solid;padding-left:10px;color:#C9D3DE}
+.actrend{display:block}.aclegend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#8C99A8}.aclegend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.achow summary{cursor:pointer;color:#9BD3F4;font-size:13px}
+.actbl{display:flex;flex-direction:column}.acth,.actr{display:grid;grid-template-columns:1.4fr 1fr 1fr .6fr;align-items:center;gap:6px;text-align:left}
+.acth{font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8C99A8;padding-bottom:4px}
+.actr{background:none;border:0;border-top:1px solid #243041;padding:9px 0;color:inherit;font:inherit;cursor:pointer}.actr small{color:#8C99A8}
+.vrgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vrc{border:1px solid #2A3647;border-radius:10px;padding:7px 4px;text-align:center;background:rgba(155,211,244,.06)}
+.vrc span{display:block;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.1em;color:#9BD3F4}.vrc b{display:block;font-family:var(--display);font-weight:800;font-size:16px}.vrc small{font-size:10.5px;color:#8C99A8}
+.vtt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.vtt>div{border-radius:9px;padding:6px 9px;background:rgba(0,0,0,.2)}
+.vtt span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}.vtt b{font-family:var(--display);font-weight:800;font-size:16px}
+</style>
 </body>
 </html>
